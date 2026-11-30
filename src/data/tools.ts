@@ -9,6 +9,13 @@ export interface ToolEntry {
 /** Single source of truth for the tools list (index page, OG images, sitemap-friendly metadata). */
 export const toolsList: ToolEntry[] = [
   {
+    id: 'krossvord-generator',
+    num: 13,
+    title: 'Krossvord generator',
+    description: "Sözlar va savollarni kiriting: tool katakchalarni özi joylaydi, raqamlaydi va sxema, savollar hamda javoblarni çop etish yoki Word (.doc) körinişida beradi.",
+    slug: 'krossvord-generator',
+  },
+  {
     id: 'uzbek-typing-champion',
     num: 12,
     title: 'Yozuv Chempioni: Uzbek Typing Test',

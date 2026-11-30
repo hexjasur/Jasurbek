@@ -1,0 +1,675 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { toolsList } from '../../data/tools';
+import { SITE_CONFIG } from '../../config';
+
+const tool = toolsList.find((t) => t.slug === 'krossvord-generator')!;
+---
+
+<Layout
+  title={`${tool.title} | ${SITE_CONFIG.domain}`}
+  description={tool.description}
+  activePage="tools"
+  headerTitle={SITE_CONFIG.domain}
+  lang="uz"
+>
+  <div class="back-link-wrap">
+    <a href="/tools" class="back-link">&larr; Barcha vositalarga qaytiş</a>
+  </div>
+
+  <div class="blog-intro">
+    <div class="blog-meta-date">Naşr sanasi: 2026-11-30</div>
+  </div>
+
+  <section class="tools-box">
+    <h2 class="page-title">
+      <svg class="cw-title-svg" width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+        <path d="M3 9h18"></path>
+        <path d="M3 15h18"></path>
+        <path d="M9 3v18"></path>
+        <path d="M15 3v18"></path>
+      </svg>
+      {tool.title}
+    </h2>
+    <p class="page-lead">
+      {tool.description}
+    </p>
+    <div class="tools-info-banner flex items-start gap-2.5">
+      <svg class="w-4 h-4 shrink-0 mt-0.5 text-[var(--focus)]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      <span><strong>Eslatma:</strong> Özbek alifbosi islohotiga muvofiq <strong>Ş, Ç, Ğ, Ö</strong> harflari avtomatik ravişda bitta katakçaga töğri joylaştiriladi. Tayyor krossvordni Word (.doc) fayl körinişida yuklab olişingiz mumkin.</span>
+    </div>
+
+    <!-- So'zlar kiritish bo'limi -->
+    <div class="mt-6">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+        <h3 class="text-base font-bold text-[var(--text-strong)] m-0">Sözlar va savollar röyxati</h3>
+        <span class="text-xs text-[var(--text-soft)]">Kamida 2 ta söz zarur</span>
+      </div>
+
+      <div id="rows" class="space-y-3"></div>
+
+      <div class="tools-buttons mt-4 flex items-center justify-between flex-wrap gap-3">
+        <div class="flex flex-wrap gap-2">
+          <button id="add-row" type="button" class="btn btn-secondary">+ Qator qöşiş</button>
+          <button id="load-sample" type="button" class="btn btn-secondary">Namuna yuklaş</button>
+          <button id="reset" type="button" class="btn btn-secondary">Tozalaş</button>
+        </div>
+        <button id="generate" type="button" class="btn">Yasaş</button>
+      </div>
+      <p id="status" class="mt-3 text-sm text-[var(--text-soft)]" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- Natija bo'limi: Qatorma-qator (ketma-ket) responsive blok -->
+  <section id="result-section" class="tools-box hidden">
+    <div class="flex items-center justify-between flex-wrap gap-3 mb-5 pb-4 border-b border-[var(--line-soft)]">
+      <h3 class="text-lg font-bold text-[var(--text-strong)] m-0 flex items-center gap-2">
+        <svg class="w-5 h-5 text-[var(--focus)]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
+        <span>Krossvord natijasi</span>
+      </h3>
+      <div class="tools-buttons m-0 flex-wrap">
+        <button id="btn-ans" type="button" class="btn btn-secondary">Javoblarni körsatiş</button>
+        <button id="btn-doc" type="button" class="btn gap-1.5">
+          <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Word (.doc) yuklab oliş
+        </button>
+      </div>
+    </div>
+
+    <div class="space-y-8">
+      <!-- 1-qator: Sxema jadvali -->
+      <div class="crossword-grid-wrapper">
+        <h4 class="text-sm font-semibold text-[var(--text-soft)] mb-3 text-center">Krossvord katakchalari:</h4>
+        <div id="grid-container" class="overflow-x-auto py-2 flex justify-center"></div>
+      </div>
+
+      <!-- 2-qator: Savollar va yo'llanmalar -->
+      <div class="crossword-clues-wrapper pt-6 border-t border-[var(--line-soft)]">
+        <div id="clues-container" class="grid gap-6 md:grid-cols-2"></div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style is:global>
+  .cw-title-svg {
+    display: inline-block;
+    vertical-align: middle;
+    width: 1.4rem;
+    height: 1.4rem;
+    margin-right: 0.35rem;
+    stroke: currentColor;
+    flex-shrink: 0;
+  }
+
+  .tools-info-banner {
+    background: var(--surface-2);
+    border: 1px solid var(--line-soft);
+    border-left: 4px solid var(--focus);
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    color: var(--text-body);
+    margin-top: 1rem;
+  }
+
+  .cw-row {
+    background: var(--surface-2);
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+    padding: 0.85rem;
+    transition: border-color 0.15s;
+  }
+
+  .cw-row:focus-within {
+    border-color: var(--focus);
+  }
+
+  .cw-field {
+    width: 100%;
+    border: 1px solid var(--line-soft);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text-strong);
+    padding: 0.45rem 0.65rem;
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .cw-field:focus {
+    outline: none;
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15);
+  }
+
+  .btn-remove {
+    background: transparent;
+    border: 1px solid var(--line-soft);
+    color: var(--text-soft);
+    border-radius: 4px;
+    padding: 0 0.6rem;
+    cursor: pointer;
+    font-size: 1.25rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .btn-remove:hover {
+    color: #cf222e;
+    border-color: #cf222e;
+    background: rgba(207, 34, 46, 0.08);
+  }
+
+  .crossword-table {
+    border-collapse: collapse;
+    margin: 0 auto;
+    background: transparent;
+    width: auto !important;
+  }
+
+  .crossword-cell {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    border: 1.5px solid #1f2328 !important;
+    vertical-align: top;
+    padding: 2px 3px !important;
+    position: relative;
+    user-select: none;
+    background: #ffffff !important;
+  }
+
+  .crossword-cell.empty {
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .cell-num {
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 10px;
+    height: 10px;
+    color: #1f2328;
+    text-align: left;
+  }
+
+  .cell-char {
+    text-align: center;
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 20px;
+    height: 20px;
+    color: #0969da;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+
+  .clue-group h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-strong);
+    margin: 0 0 0.75rem 0;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid var(--focus);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .clue-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .clue-item {
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--text-body);
+    background: var(--surface-2);
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    border-left: 3px solid var(--line-soft);
+  }
+
+  .clue-item b {
+    color: var(--focus);
+  }
+</style>
+
+<script>
+  // ---------- Tiplar ----------
+  type Item = { tokens: string[]; clue: string; hint: string; img: string | null };
+  type Placed = { item: Item; r: number; c: number; dr: number; dc: number; num: number };
+  type Result = { cells: Map<string, string>; words: Placed[]; left: Item[]; R: number; C: number; nums: Map<string, number> };
+
+  const key = (r: number, c: number) => `${r},${c}`;
+  const esc = (s: string) =>
+    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  // Harf tokenlari: O' -> Ö, G' -> Ğ, SH -> Ş, CH -> Ç (bitta katakcha)
+  function tokenize(raw: string): string[] {
+    let s = raw.trim().toUpperCase().replace(/[ʻ’`‘]/g, "'");
+    s = s.replace(/O'/g, 'Ö').replace(/G'/g, 'Ğ').replace(/SH/g, 'Ş').replace(/CH/g, 'Ç');
+    return [...s.replace(/[^A-ZÖĞŞÇ]/g, '')];
+  }
+
+  // Bir urinish: so'zlarni kesishtirib joylashtirish (greedy)
+  function tryLayout(items: Item[]): Result {
+    const cells = new Map<string, string>();
+    const words: Placed[] = [];
+
+    const fits = (t: string[], r: number, c: number, dr: number, dc: number) => {
+      if (cells.has(key(r - dr, c - dc)) || cells.has(key(r + dr * t.length, c + dc * t.length))) return false;
+      let shared = 0;
+      for (let i = 0; i < t.length; i++) {
+        const rr = r + dr * i;
+        const cc = c + dc * i;
+        const ex = cells.get(key(rr, cc));
+        if (ex !== undefined) {
+          if (ex !== t[i]) return false;
+          shared++;
+        } else if (
+          dr === 0
+            ? cells.has(key(rr - 1, cc)) || cells.has(key(rr + 1, cc))
+            : cells.has(key(rr, cc - 1)) || cells.has(key(rr, cc + 1))
+        ) {
+          return false;
+        }
+      }
+      return shared === 1;
+    };
+
+    const put = (t: string[], r: number, c: number, dr: number, dc: number, item: Item) => {
+      t.forEach((ch, i) => cells.set(key(r + dr * i, c + dc * i), ch));
+      words.push({ item, r, c, dr, dc, num: 0 });
+    };
+
+    const sorted = [...items].sort((a, b) => b.tokens.length - a.tokens.length || Math.random() - 0.5);
+    put(sorted[0].tokens, 0, 0, 0, 1, sorted[0]);
+
+    const left: Item[] = [];
+    for (const it of sorted.slice(1)) {
+      let found: { r: number; c: number; dr: number; dc: number } | null = null;
+      outer: for (const p of words) {
+        for (let i = 0; i < p.item.tokens.length; i++) {
+          const pr = p.r + p.dr * i;
+          const pc = p.c + p.dc * i;
+          for (let j = 0; j < it.tokens.length; j++) {
+            if (cells.get(key(pr, pc)) !== it.tokens[j]) continue;
+            const horiz = p.dc === 1;
+            const r = horiz ? pr - j : pr;
+            const c = horiz ? pc : pc - j;
+            const dr = horiz ? 1 : 0;
+            const dc = horiz ? 0 : 1;
+            if (fits(it.tokens, r, c, dr, dc)) {
+              found = { r, c, dr, dc };
+              break outer;
+            }
+          }
+        }
+      }
+      if (found) put(it.tokens, found.r, found.c, found.dr, found.dc, it);
+      else left.push(it);
+    }
+
+    // chegaralarni normallash
+    let minR = Infinity,
+      minC = Infinity,
+      maxR = -Infinity,
+      maxC = -Infinity;
+    for (const k of cells.keys()) {
+      const [r, c] = k.split(',').map(Number);
+      minR = Math.min(minR, r);
+      maxR = Math.max(maxR, r);
+      minC = Math.min(minC, c);
+      maxC = Math.max(maxC, c);
+    }
+    const norm = new Map<string, string>();
+    for (const [k, v] of cells) {
+      const [r, c] = k.split(',').map(Number);
+      norm.set(key(r - minR, c - minC), v);
+    }
+    words.forEach((w) => {
+      w.r -= minR;
+      w.c -= minC;
+    });
+
+    // raqamlash (o'qish tartibida)
+    const nums = new Map<string, number>();
+    let n = 0;
+    for (let r = 0; r <= maxR - minR; r++) {
+      for (let c = 0; c <= maxC - minC; c++) {
+        if (!norm.has(key(r, c))) continue;
+        const startA = !norm.has(key(r, c - 1)) && norm.has(key(r, c + 1));
+        const startD = !norm.has(key(r - 1, c)) && norm.has(key(r + 1, c));
+        if (startA || startD) nums.set(key(r, c), ++n);
+      }
+    }
+    words.forEach((w) => {
+      w.num = nums.get(key(w.r, w.c)) ?? 0;
+    });
+
+    return { cells: norm, words, left, R: maxR - minR + 1, C: maxC - minC + 1, nums };
+  }
+
+  // Eng ixcham va to'liq joylashgan variantni topish
+  function layout(items: Item[]): Result {
+    let best: Result | null = null;
+    for (let a = 0; a < 350; a++) {
+      const res = tryLayout(items);
+      if (
+        !best ||
+        res.left.length < best.left.length ||
+        (res.left.length === best.left.length && res.R * res.C < best.R * best.C)
+      ) {
+        best = res;
+      }
+      if (best.left.length === 0) break;
+    }
+    return best!;
+  }
+
+  // ---------- Grid HTML (Web & Print) ----------
+  function gridHtml(res: Result, filled: boolean): string {
+    let h = `<table class="crossword-table">`;
+    for (let r = 0; r < res.R; r++) {
+      h += '<tr>';
+      for (let c = 0; c < res.C; c++) {
+        const ch = res.cells.get(key(r, c));
+        if (ch === undefined) {
+          h += `<td class="crossword-cell empty"></td>`;
+          continue;
+        }
+        const num = res.nums.get(key(r, c));
+        h +=
+          `<td class="crossword-cell">` +
+          `<div class="cell-num">${num ?? ''}</div>` +
+          `<div class="cell-char">${filled ? esc(ch) : ''}</div>` +
+          '</td>';
+      }
+      h += '</tr>';
+    }
+    return h + '</table>';
+  }
+
+  // ---------- Clues HTML (Web) ----------
+  function cluesHtml(res: Result): string {
+    const sorted = [...res.words].sort((a, b) => a.num - b.num);
+    const arrowRight = `<svg class="w-4 h-4 text-[var(--focus)] shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+    const arrowDown = `<svg class="w-4 h-4 text-[var(--focus)] shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>`;
+    const renderBlock = (title: string, dc: number, icon: string) => {
+      const list = sorted.filter((w) => w.dc === dc);
+      if (list.length === 0) return '';
+      const items = list
+        .map(
+          (w) => `
+        <li class="clue-item">
+          <b>${w.num}.</b> <span class="font-mono text-xs text-[var(--text-soft)]">(${w.item.tokens.length} harf)</span> ${esc(w.item.clue || 'Savol yozilmagan')}
+          ${w.item.hint ? `<div class="text-xs text-[var(--text-soft)] mt-1 italic">Yordam: ${esc(w.item.hint)}</div>` : ''}
+          ${w.item.img ? `<div class="mt-2"><img src="${w.item.img}" alt="" class="h-16 w-16 rounded border border-[var(--line-soft)] object-contain bg-white"></div>` : ''}
+        </li>`
+        )
+        .join('');
+      return `
+        <div class="clue-group">
+          <h4>${icon} <span>${title}</span></h4>
+          <ul class="clue-list">${items}</ul>
+        </div>`;
+    };
+
+    return renderBlock('Gorizontal böyicha', 1, arrowRight) + renderBlock('Vertikal böyicha', 0, arrowDown);
+  }
+
+  // ---------- Word (.doc) eksporti uchun maxsus HTML ----------
+  function docGridHtml(res: Result, filled: boolean): string {
+    let h = `<table align="center" style="border-collapse:collapse;margin:0 auto;font-family:'Times New Roman',Times,serif">`;
+    for (let r = 0; r < res.R; r++) {
+      h += '<tr>';
+      for (let c = 0; c < res.C; c++) {
+        const ch = res.cells.get(key(r, c));
+        if (ch === undefined) {
+          h += `<td style="width:34px;height:34px;border:none"></td>`;
+          continue;
+        }
+        const num = res.nums.get(key(r, c));
+        h +=
+          `<td style="width:34px;height:34px;border:1.5pt solid #000;vertical-align:top;padding:1px 2px;background:#fff">` +
+          `<div style="font-size:8pt;font-weight:bold;line-height:9pt;color:#000;font-family:'Times New Roman',Times,serif">${num ?? ''}</div>` +
+          `<div style="text-align:center;font-weight:bold;font-size:14pt;line-height:18pt;color:#000;font-family:'Times New Roman',Times,serif">${filled ? esc(ch) : ''}</div>` +
+          '</td>';
+      }
+      h += '</tr>';
+    }
+    return h + '</table>';
+  }
+
+  function docCluesHtml(res: Result): string {
+    const sorted = [...res.words].sort((a, b) => a.num - b.num);
+    const block = (title: string, dc: number) => {
+      const list = sorted.filter((w) => w.dc === dc);
+      if (list.length === 0) return '';
+      const items = list
+        .map(
+          (w) => `
+        <p style="margin:0 0 8pt 0;font-family:'Times New Roman',Times,serif;font-size:14pt;line-height:1.5">
+          <b>${w.num}.</b> (${w.item.tokens.length} harf) ${esc(w.item.clue || 'Savol yozilmagan')}
+          ${w.item.hint ? `<br><span style="font-size:12pt;color:#444"><i>Yordam: ${esc(w.item.hint)}</i></span>` : ''}
+          ${w.item.img ? `<br><img src="${w.item.img}" width="65" height="65" alt="" style="width:65px;height:65px;object-fit:contain;margin-top:4pt">` : ''}
+        </p>`
+        )
+        .join('');
+      return `<h3 style="margin:14pt 0 8pt 0;border-bottom:1pt solid #999;padding-bottom:4pt;font-family:'Times New Roman',Times,serif;font-size:14pt;line-height:1.5">${title}</h3>${items}`;
+    };
+    return block('Gorizontal böyicha &rarr;', 1) + block('Vertikal böyicha &darr;', 0);
+  }
+
+  function docHtml(res: Result): string {
+    const style = `
+      @page { size: A4; margin: 2cm; }
+      body { font-family: 'Times New Roman', Times, serif; font-size: 14pt; line-height: 1.5; color: #000; }
+      h2 { font-family: 'Times New Roman', Times, serif; font-size: 16pt; line-height: 1.5; text-align: center; margin: 0 0 14pt 0; }
+    `;
+    const pageBreak = `<br clear="all" style="page-break-before:always;mso-break-type:section-break" />`;
+    return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><style>${style}</style></head><body>
+<h2>Krossvord</h2>
+<div style="margin:14pt 0">${docGridHtml(res, false)}</div>
+${pageBreak}
+<h2>Savollar</h2>
+${docCluesHtml(res)}
+${pageBreak}
+<h2>Javoblar sxemasi</h2>
+<div style="margin:14pt 0">${docGridHtml(res, true)}</div>
+</body></html>`;
+  }
+
+  // ---------- DOM va Eventlar ----------
+  const rowsEl = document.getElementById('rows') as HTMLDivElement;
+  const statusEl = document.getElementById('status') as HTMLParagraphElement;
+  const resultSection = document.getElementById('result-section') as HTMLElement;
+  const gridContainer = document.getElementById('grid-container') as HTMLDivElement;
+  const cluesContainer = document.getElementById('clues-container') as HTMLDivElement;
+  const btnAns = document.getElementById('btn-ans') as HTMLButtonElement;
+  const btnDoc = document.getElementById('btn-doc') as HTMLButtonElement;
+
+  const imgs = new WeakMap<HTMLElement, string>();
+  let current: Result | null = null;
+  let showAnswers = false;
+
+  function addRow(word = '', clue = '', hint = '', img: string | null = null) {
+    const row = document.createElement('div');
+    row.className = 'cw-row';
+    row.innerHTML = `
+      <div class="grid gap-2 sm:grid-cols-12 items-center">
+        <div class="sm:col-span-4">
+          <input data-f="word" class="cw-field uppercase font-mono font-bold" maxlength="24" placeholder="Söz (masalan: TOŞKENT)" value="${esc(word)}" />
+        </div>
+        <div class="sm:col-span-7">
+          <input data-f="clue" class="cw-field" maxlength="250" placeholder="Savol ta'rifi" value="${esc(clue)}" />
+        </div>
+        <div class="sm:col-span-1 flex justify-end">
+          <button type="button" data-f="del" class="btn-remove h-8 w-8" title="Qatorni öçiriş">&times;</button>
+        </div>
+      </div>
+      <div class="grid gap-2 sm:grid-cols-12 items-center mt-2 pt-2 border-t border-[var(--line-soft)]">
+        <div class="sm:col-span-8">
+          <input data-f="hint" class="cw-field text-xs" maxlength="200" placeholder="Yordam matni / ishora (ixtiyoriy)" value="${esc(hint)}" />
+        </div>
+        <div class="sm:col-span-4 flex items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 text-xs text-[var(--text-soft)] cursor-pointer hover:text-[var(--focus)] truncate">
+            <svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            <span>Rasm biriktiriş</span>
+            <input data-f="file" type="file" accept="image/*" class="hidden" />
+          </label>
+          <img data-f="prev" alt="" class="hidden h-7 w-7 rounded border border-[var(--line-soft)] object-contain bg-white" />
+          <button type="button" data-f="del-img" class="hidden btn-remove h-6 w-6 text-sm" title="Rasmni olib taşlaş">&times;</button>
+        </div>
+      </div>`;
+
+    const file = row.querySelector('[data-f="file"]') as HTMLInputElement;
+    const prev = row.querySelector('[data-f="prev"]') as HTMLImageElement;
+    const delImg = row.querySelector('[data-f="del-img"]') as HTMLButtonElement;
+
+    file.addEventListener('change', () => {
+      const f = file.files?.[0];
+      if (!f) {
+        imgs.delete(row);
+        prev.classList.add('hidden');
+        delImg.classList.add('hidden');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        imgs.set(row, reader.result as string);
+        prev.src = reader.result as string;
+        prev.classList.remove('hidden');
+        delImg.classList.remove('hidden');
+      };
+      reader.readAsDataURL(f);
+    });
+
+    delImg.addEventListener('click', () => {
+      imgs.delete(row);
+      file.value = '';
+      prev.src = '';
+      prev.classList.add('hidden');
+      delImg.classList.add('hidden');
+    });
+
+    if (img) {
+      imgs.set(row, img);
+      prev.src = img;
+      prev.classList.remove('hidden');
+      delImg.classList.remove('hidden');
+    }
+
+    (row.querySelector('[data-f="del"]') as HTMLButtonElement).addEventListener('click', () => {
+      if (rowsEl.querySelectorAll('.cw-row').length > 2) {
+        row.remove();
+      } else {
+        alert('Kamida 2 ta qator qolishi kerak!');
+      }
+    });
+
+    rowsEl.appendChild(row);
+  }
+
+  function readItems(): Item[] {
+    const items: Item[] = [];
+    rowsEl.querySelectorAll<HTMLDivElement>('.cw-row').forEach((row) => {
+      const tokens = tokenize((row.querySelector('[data-f="word"]') as HTMLInputElement).value);
+      if (tokens.length < 2) return;
+      items.push({
+        tokens,
+        clue: (row.querySelector('[data-f="clue"]') as HTMLInputElement).value.trim(),
+        hint: (row.querySelector('[data-f="hint"]') as HTMLInputElement).value.trim(),
+        img: imgs.get(row) ?? null,
+      });
+    });
+    return items;
+  }
+
+  function renderOutput() {
+    if (!current) {
+      resultSection.classList.add('hidden');
+      return;
+    }
+    resultSection.classList.remove('hidden');
+    btnAns.textContent = showAnswers ? 'Katakchalarni böş körsatiş' : 'Javoblarni körsatiş';
+    gridContainer.innerHTML = gridHtml(current, showAnswers);
+    cluesContainer.innerHTML = cluesHtml(current);
+  }
+
+  // Namuna so'zlarni yuklash
+  function loadSample() {
+    rowsEl.innerHTML = '';
+    const sample = [
+      { word: 'ALGORITM', clue: 'Muayyan maqsadga erişiş uçun bajariladigan amallarning aniq ketma-ketligi', hint: 'Dasturlaş asosi' },
+      { word: 'BRAUZER', clue: 'Internetdagi veb-sahifalarni köriş va kaşf qiliş uçun möljalangan dastur', hint: 'Chrome, Firefox kabi', img: 'https://www.svgrepo.com/show/177811/url-internet.svg' },
+      { word: 'MAQOLA', clue: "Ilmiy, ommabop yoki ma'rifiy mavzuda yozilgan publitsistik asar", hint: 'Gazeta yoki saytda çiqadi' },
+      { word: 'KOMPYUTER', clue: 'Axborotni saqlaş va unga işlov beriş uçun universal elektron qurilma', hint: 'PC / noutbuk', img: 'https://www.svgrepo.com/show/396286/desktop-computer.svg' },
+      { word: 'TOŞKENT', clue: 'Özbekiston Respublikasining poytaxti va eng yirik megapolisi', hint: 'Qadimiy Çoç' },
+      { word: 'INTERNET', clue: 'Butun dunyo böylab kompyuter tarmoqlarini birlaştiruvçi global axborot tizimi', hint: 'Butunjahon töri' },
+    ];
+    sample.forEach((s) => addRow(s.word, s.clue, s.hint, (s as { img?: string }).img ?? null));
+    statusEl.textContent = "Namuna sözlar yuklandi. Endi 'Krossvord yasaş' tugmasini bosing.";
+  }
+
+  // Tugma hodisalari
+  document.getElementById('add-row')!.addEventListener('click', () => addRow());
+  document.getElementById('load-sample')!.addEventListener('click', () => loadSample());
+
+  document.getElementById('reset')!.addEventListener('click', () => {
+    rowsEl.innerHTML = '';
+    current = null;
+    statusEl.textContent = '';
+    renderOutput();
+    for (let i = 0; i < 2; i++) addRow();
+  });
+
+  document.getElementById('generate')!.addEventListener('click', () => {
+    const items = readItems();
+    if (items.length < 2) {
+      statusEl.textContent = 'Iltimos, kamida 2 ta töğri söz kiriting.';
+      return;
+    }
+    statusEl.textContent = 'Krossvord tuzilmoqda, kuting...';
+    setTimeout(() => {
+      current = layout(items);
+      showAnswers = false;
+      const unplaced = current.left.map((i) => i.tokens.join('')).join(', ');
+      statusEl.textContent =
+        `Muvaffaqiyatli joylaşdi: ${current.words.length}/${items.length} ta söz.` +
+        (unplaced ? ` Joylaşmagan sözlar: ${unplaced}. Ularni boşqa harflar tutaşadigan sözlarga almaştirib köring.` : '');
+      renderOutput();
+      resultSection.scrollIntoView({ behavior: 'smooth' });
+    }, 50);
+  });
+
+  btnAns?.addEventListener('click', () => {
+    showAnswers = !showAnswers;
+    renderOutput();
+  });
+
+  btnDoc?.addEventListener('click', () => {
+    if (!current) return;
+    const blob = new Blob(['\ufeff', docHtml(current)], { type: 'application/msword' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'krossvord.doc';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  // Boshlang'ich 2 ta bo'sh qator
+  for (let i = 0; i < 2; i++) addRow();
+</script>
