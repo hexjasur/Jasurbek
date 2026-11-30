@@ -6,8 +6,6 @@ interface Props {
 const { dates } = Astro.props;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const DAY_MS = 86_400_000;
-const MIN_LABEL_GAP = 3; // columns between two month labels, so text never collides
 
 const now = new Date();
 const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
@@ -24,62 +22,63 @@ const minYear = dates.length
   : currentYear;
 
 type Cell = { row: number; col: number; count: number; label: string; off: boolean };
-type Label = { text: string; col: number };
-type Panel = { id: string; name: string; cells: Cell[]; labels: Label[]; total: number; columns: number };
+type MonthBlock = { name: string; cols: number; cells: Cell[] };
+type Panel = { id: string; name: string; months: MonthBlock[]; total: number };
 
 function buildPanel(id: string, name: string, start: number, end: number): Panel {
-  // Monday-first rows: Monday = 0 … Sunday = 6
-  const firstRow = (new Date(start).getUTCDay() + 6) % 7;
-  const cells: Cell[] = [];
-  const labels: Label[] = [];
+  const months: MonthBlock[] = [];
   let total = 0;
-  let maxCol = 0;
-  let lastMonth = -1;
-  let lastLabelCol = -Infinity;
 
-  // Pad the final week to Sunday so the last column is complete.
-  let paddedEnd = end;
-  while ((Math.round((paddedEnd - start) / DAY_MS) + firstRow) % 7 !== 6) paddedEnd += DAY_MS;
+  const startD = new Date(start);
+  const endD = new Date(end);
+  let y = startD.getUTCFullYear();
+  let m = startD.getUTCMonth();
+  const endY = endD.getUTCFullYear();
+  const endM = endD.getUTCMonth();
 
-  for (let t = start; t <= paddedEnd; t += DAY_MS) {
-    const day = new Date(t);
-    const dayIndex = Math.round((t - start) / DAY_MS);
-    const col = Math.floor((dayIndex + firstRow) / 7);
-    const row = (day.getUTCDay() + 6) % 7;
-    const key = day.toISOString().slice(0, 10);
-    const off = t > end; // days after today (or after the period) are shown dimmed, never counted
-    const count = off ? 0 : (counts.get(key) ?? 0);
-    total += count;
-    maxCol = Math.max(maxCol, col);
-
-    const month = day.getUTCMonth();
-    if (month !== lastMonth) {
-      lastMonth = month;
-      if (col - lastLabelCol >= MIN_LABEL_GAP) {
-        labels.push({ text: MONTHS[month], col });
-        lastLabelCol = col;
-      }
+  while (y < endY || (y === endY && m <= endM)) {
+    const daysInMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    const cells: Cell[] = [];
+    for (let d = 1; d <= daysInMonth; d++) {
+      const t = Date.UTC(y, m, d);
+      const key = new Date(t).toISOString().slice(0, 10);
+      const off = t > today;
+      const count = off ? 0 : (counts.get(key) ?? 0);
+      total += count;
+      const idx = d - 1;
+      const col = Math.floor(idx / 7);
+      const row = idx % 7;
+      const label = off
+        ? `${key}: upcoming`
+        : `${key}: ${count} post${count === 1 ? '' : 's'} / edit${count === 1 ? '' : 's'}`;
+      cells.push({ row, col, count, label, off });
     }
-
-    const label = off
-      ? `${key}: upcoming`
-      : `${key}: ${count} post${count === 1 ? '' : 's'}`;
-    cells.push({ row, col, count, label, off });
+    months.push({
+      name: MONTHS[m],
+      cols: Math.ceil(daysInMonth / 7),
+      cells,
+    });
+    m++;
+    if (m > 11) {
+      m = 0;
+      y++;
+    }
   }
 
-  return { id, name, cells, labels, total, columns: maxCol + 1 };
+  return { id, name, months, total };
 }
 
-// Default view: the last 12 months, ending with the current month.
+// Default view: the last 12 months, including December of the current year.
 const rollingStart = Date.UTC(new Date(today).getUTCFullYear(), new Date(today).getUTCMonth() - 11, 1);
+const rollingEnd = Math.max(today, Date.UTC(currentYear, 11, 31));
 const panels: Panel[] = [
-  buildPanel('last', 'last 12 months', rollingStart, today),
+  buildPanel('last', 'last 12 months', rollingStart, rollingEnd),
 ];
 
-// One calendar-year view per year, newest first. Future days are never drawn.
+// One calendar-year view per year, newest first (full year Jan–Dec).
 for (let year = currentYear; year >= minYear; year--) {
   panels.push(
-    buildPanel(String(year), String(year), Date.UTC(year, 0, 1), Math.min(Date.UTC(year, 11, 31), today)),
+    buildPanel(String(year), String(year), Date.UTC(year, 0, 1), Date.UTC(year, 11, 31)),
   );
 }
 ---
@@ -89,7 +88,7 @@ for (let year = currentYear; year >= minYear; year--) {
     <h2 id="heatmap-title" class="heatmap-title">Posts per day</h2>
     <div class="heatmap-controls">
       <span class="heatmap-total" data-heatmap-total>
-        {panels[0].total} posts in the last 12 months
+        {panels[0].total} posts &amp; edits in the last 12 months
       </span>
       <div class="year-switch" role="group" aria-label="Select period">
         {panels.map((p) => (
@@ -115,18 +114,22 @@ for (let year = currentYear; year >= minYear; year--) {
       hidden={p.id !== 'last'}
     >
       <div class="heatmap-scroll">
-        <div class="heatmap-grid" style={`--cols: ${p.columns};`}>
-          {p.labels.map((l) => (
-            <span class="month-label" style={`grid-column: ${l.col + 1}; grid-row: 1;`}>{l.text}</span>
-          ))}
-          {p.cells.map((c) => (
-            <span
-              class:list={['day-cell', c.off && 'is-off']}
-              data-level={c.count === 0 ? '0' : c.count === 1 ? '1' : '2'}
-              style={`grid-column: ${c.col + 1}; grid-row: ${c.row + 2};`}
-              data-tip={c.label}
-              aria-label={c.label}
-            />
+        <div class="heatmap-months">
+          {p.months.map((mb) => (
+            <div class="month-block">
+              <span class="month-label">{mb.name}</span>
+              <div class="month-grid" style={`--mcols: ${mb.cols};`}>
+                {mb.cells.map((c) => (
+                  <span
+                    class:list={['day-cell', c.off && 'is-off']}
+                    data-level={c.count === 0 ? '0' : c.count === 1 ? '1' : c.count === 2 ? '2' : c.count === 3 ? '3' : '4'}
+                    style={`grid-column: ${c.col + 1}; grid-row: ${c.row + 1};`}
+                    data-tip={c.label}
+                    aria-label={c.label}
+                  />
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       </div>
@@ -138,6 +141,8 @@ for (let year = currentYear; year >= minYear; year--) {
     <span class="day-cell" data-level="0"></span>
     <span class="day-cell" data-level="1"></span>
     <span class="day-cell" data-level="2"></span>
+    <span class="day-cell" data-level="3"></span>
+    <span class="day-cell" data-level="4"></span>
     <span>More</span>
   </div>
 </section>
@@ -217,26 +222,36 @@ for (let year = currentYear; year >= minYear; year--) {
     padding-bottom: 0.25rem;
   }
 
-  /* Label row is its own fixed-height track, so text never overlaps the cells. */
-  .heatmap-grid {
-    display: grid;
-    grid-template-columns: repeat(var(--cols), 11px);
-    grid-template-rows: 16px repeat(7, 11px);
-    gap: 3px;
+  .heatmap-months {
+    display: flex;
+    gap: 6px;
     width: max-content;
   }
 
+  .month-block {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .month-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--mcols), 10px);
+    grid-template-rows: repeat(7, 10px);
+    gap: 2px;
+  }
+
   .month-label {
-    font-size: 0.78rem;
-    line-height: 16px;
+    font-size: 0.72rem;
+    line-height: 14px;
     color: var(--text-soft, #666);
     white-space: nowrap;
   }
 
   .day-cell {
     display: block;
-    width: 11px;
-    height: 11px;
+    width: 10px;
+    height: 10px;
     border-radius: 2px;
     background: var(--surface-2, rgba(128, 128, 128, 0.18));
     box-shadow: inset 0 0 0 1px var(--cell-border, rgba(128, 128, 128, 0.35));
@@ -251,11 +266,19 @@ for (let year = currentYear; year >= minYear; year--) {
 
 
   .day-cell[data-level='1'] {
-    background: var(--flora-sage, #c7d2b1);
+    background: #d8e2c5;
   }
 
   .day-cell[data-level='2'] {
-    background: var(--flora-orange, #b86752);
+    background: #a4b886;
+  }
+
+  .day-cell[data-level='3'] {
+    background: #d48973;
+  }
+
+  .day-cell[data-level='4'] {
+    background: #a64b35;
   }
 
   .heatmap-legend {
@@ -334,7 +357,7 @@ for (let year = currentYear; year >= minYear; year--) {
       if (scroller) scroller.scrollLeft = scroller.scrollWidth;
       const total = document.querySelector<HTMLElement>('[data-heatmap-total]');
       if (total && panel) {
-        total.textContent = `${panel.dataset.total} posts in ${panel.dataset.label}`;
+        total.textContent = `${panel.dataset.total} posts & edits in ${panel.dataset.label}`;
       }
     };
 

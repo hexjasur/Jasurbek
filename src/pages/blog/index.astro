@@ -117,7 +117,15 @@ const totalPosts = sortedPosts.length;
 
   <nav class="pager" id="blog-pager" aria-label="Blog pages" hidden></nav>
 
-  <PostsHeatmap dates={sortedPosts.map((post) => new Date(post.data.pubDate))} />
+  <PostsHeatmap
+    dates={sortedPosts.flatMap((post) => {
+      const pub = new Date(post.data.pubDate);
+      const upd = post.data.updatedDate ? new Date(post.data.updatedDate) : null;
+      return upd && upd.toISOString().slice(0, 10) !== pub.toISOString().slice(0, 10)
+        ? [pub, upd]
+        : [pub];
+    })}
+  />
 </Layout>
 
 <style>
