@@ -28,3 +28,5 @@ keys
 Thumbs.db
 .vscode/
 .idea/
+.prisma-composer/
+.alchemy/
