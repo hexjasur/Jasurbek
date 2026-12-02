@@ -1,9 +1,8 @@
 ---
 title: "Gemini 3.8 Flash vs Gemini 4 Hydrogen: nima farqi bor"
 description: "Google'ning ikki modeli: tezkor 3.8 Flash va yangi 4 Hydrogen. Narx, tezlik, Artificial Analysis indeksi va Google'ning öz benchmarklari asosida soliştiriş, hamda prompt testlari haqida rostgoy izoh."
-pubDate: 2026-11-26
-updatedDate: 2026-11-26
-tags: ["gemini", "google", "ai", "llm", "benchmark", "soliştiriş"]
+pubDate: 2026-12-03
+tags: ["gemini", "google", "ai", "llm", "benchmark"]
 ---
 
 Google'da bir vaqtning özida ikkita model yuribdi: tezkor va arzon **Gemini 3.8 Flash** hamda yangi, kuçliroq **Gemini 4 Hydrogen**. Köp odam bittasini tanlaşda qiynaladi. Bu maqolada ikkala model narx, tezlik va sifat böyiça qanday farq qilişini körib çiqamiz. Har bir raqamning manbasini ham körsatib boraman, çunki model e'lonlarida köpinça faqat eng yaxşi natija körsatiladi.
