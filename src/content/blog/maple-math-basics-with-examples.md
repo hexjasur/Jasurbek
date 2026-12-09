@@ -751,9 +751,7 @@ Bu animatsiyani Maple'da Play tugmasi bilan boşlaş mumkin. Quyida uning matplo
 
 ## 10. Differensial tenglamalar
 
-Maple differensial tenglamani `dsolve` bilan yeçadi. Noma'lum funksiya `y(x)` körinişida yoziladi, hosila esa `diff(y(x), x)` yoki `D(y)` körinişida.
-
-### Birinçi tartibli çiziqli tenglama
+Differensial tenglama `dsolve` bilan yeçiladi. Noma'lum funksiya `y(x)`, hosila `diff(y(x), x)`.
 
 ```maple
 eq := diff(y(x), x) + y(x)*cos(x) = cos(x):
@@ -761,42 +759,33 @@ cond := y(0) = 1:
 dsolve({eq, cond}, y(x));
 ```
 
-Natija: `y(x) = 1`. Qölda tekşiriş: `y = 1` bölsa `y' = 0`, çap tomonda `0 + cos x = cos x` böladi. `y(0) = 1` ham bajariladi.
+Natija: `y(x) = 1`. Tekşiriş: `y = 1` da `y' = 0`, demak `0 + cos x = cos x`.
 
-Boşlanğiç şartsiz `dsolve(eq, y(x))` umumiy yeçimni beradi: `y = 1 + C·e^(-sin x)`. `y(0) = 1` şartdan `C = 0` çiqadi, şuning uçun yağona yeçim `y = 1`.
-
-### Ikkinçi tartibli tenglama: sonli yeçim
-
-Tenglama va boşlanğiç şartlar `{ }` içida, vergul bilan ajratilib beriladi:
+Ikkinçi tartibli tenglama, sonli yeçim:
 
 ```maple
 de := diff(y(x), x$2) + diff(y(x), x) + 2 = 0:
-f := dsolve({de, y(0) = 0, D(y)(0) = -2}, y(x), type = numeric, method = dverk78):
-f(4);
+cond := y(0) = 0, (D(y))(0) = -2;
+f := dsolve({cond, de}, y(x), type = numeric, method = dverk78); f(4);
 ```
 
-Natija: taqriban `-8`. Aniq yeçim `y = -2x`: tekşiriş uçun `y'' = 0`, `y' = -2`, şuning uçun `y'' + y' + 2 = 0 - 2 + 2 = 0`; `y(0) = 0`, `y'(0) = -2`. Demak `y(4) = -8`. Sonli usul bu qiymatni taqribiy beradi, uni aniq javob bilan solişturiş mumkin.
+Natija taqriban `-8`. Aniq yeçim `y = -2x`, şuning uçun `y(4) = -8`.
 
-Xato: tenglamalarni `y*{...}` körinişida köpaytirmang. Maple bunday yozuvda `differential system must be entered as a list or set` degan xato beradi. Töğri yozuv: `dsolve({de, y(0) = 0, D(y)(0) = -2}, ...)`.
+Xato: `dsolve(y*{cond, de}, ...)` deb yozsangiz, Maple `differential system must be entered as a list or set` deb xato beradi. Tenglamalarni `{ }` içiga olişi kerak.
 
-### Tenglamalar sistemasi
-
-Ikki noma'lum funksiyali sistema: `x(t)` va `y(t)`.
+Sistema:
 
 ```maple
-sys := {diff(x(t), t) = -4*x(t) - 2*y(t) + 2/(exp(t) - 1),
-        diff(y(t), t) = 6*x(t) + 3*y(t) - 3/(exp(t) - 1)}:
-dsolve(sys, {x(t), y(t)});
+sys := diff(x(t), t) = -4*x(t)-2*y(t)+2/(exp(t)-1), diff(y(t), t) = 6*x(t)+3*y(t)-3/(exp(t)-1);
+dsolve({sys}, {x(t), y(t)});
 ```
 
-Natija (umumiy yeçim, `_C1` va `_C2` — ixtiyoriy doimiylar):
+Natija (`_C1`, `_C2` — ixtiyoriy doimiylar):
 
 ```text
 x(t) = (2 + 2 ln(e^t - 1) - _C1) / e^t + _C2
 y(t) = -2 _C2 - 3 e^(-t) ln(e^t - 1) + (3/2) e^(-t) _C1 - 3 e^(-t)
 ```
-
-Tekşiriş: ikkala funksiyani hosilalab, sistemaning ikkala tenglamasiga qöyiş mumkin. Hisoblaganda ayniyat hosil böladi, ya'ni yeçim töğri.
 
 ## Buyruqlar jadvali
 
