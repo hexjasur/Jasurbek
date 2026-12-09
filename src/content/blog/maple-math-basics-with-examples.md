@@ -2,8 +2,8 @@
 title: "Maple'da matematika: soddalaştiriş, tenglamalar, hosila va integral"
 description: "Maple bilan soddalaştiriş, tenglama, matritsa, hosila, integral, 2D va 3D grafiklar hamda animatsiyalar: har bir misolning kodi, natijasi va qölda tekşiruvi."
 pubDate: 2026-11-05
-updatedDate: 2026-11-26
-tags: ["maple", "matematika", "programming", "universitet", "algebra", "hosila", "integral", "grafik", "3d", "animatsiya"]
+updatedDate: 2026-12-09
+tags: ["maple", "matematika", "programming", "universitet", "algebra", "hosila", "integral", "grafik", "3d", "animatsiya", "differensial-tenglama"]
 ---
 
 4-kurs, 7-semestrda Maple dasturida amaliy maşğulotlar ötkazdik. Maple — ifodalarni soddalaştiradigan, tenglamalarni yeçadigan, hosila va integral hisoblaydigan kompyuter algebra tizimi.
@@ -305,6 +305,45 @@ Diff(f, x, y) = diff(f, x, y);
 
 Natijalar: `f_xx = -4*y/(x + y)^3`, `f_yy = 4*x/(x + y)^3`, `f_xy = 2*(x - y)/(x + y)^3`. Aralaş hosila `diff(f, x, y)` avval `x`, keyin `y` böyiça olinadi. `x + y ≠ 0` bölgan sohada aralaş hosilalar tartibga boğliq emas, şuning uçun `diff(f, y, x)` ham şu natijani beradi.
 
+### Yana uçta misol
+
+```maple
+f := x^3 - y^3 + 3*x^2:
+diff(f, x);
+diff(f, x$2);
+```
+
+Natijalar: `3*x^2 + 6*x` va `6*x + 6`. `y^3` hadi `x` böyiça hosilada nolga aylanadi, çunki bu yerda `y` özgarmas. Qölda tekşiriş: `(x^3)' = 3x^2`, `(3x^2)' = 6x`. Ikkinçi hosila uçun yana bir marta: `(x^3)'' = 6x`, `(3x^2)'' = 6`.
+
+```maple
+f := ln(x^2 + y^2):
+diff(f, x);
+diff(f, x$2);
+```
+
+Natijalar: `2*x/(x^2 + y^2)` va `-2*(x^2 - y^2)/(x^2 + y^2)^2`. Birinçisi: logarifm içidagi ifodaning hosilasi (`2x`) ni `(x^2 + y^2)` ga bölamiz. Ikkinçisi uçun bölma qoidasi `(u/v)' = (u'v - uv')/v^2` işlatiladi.
+
+```maple
+f := y/x:
+diff(f, x);
+diff(f, x$2);
+diff(f, y);
+diff(f, y$2);
+```
+
+Natijalar: `-y/x^2`, `2*y/x^3`, `1/x` va `0`. `y/x` ni `y*x^(-1)` deb qarasak, `x` böyiça hosila `-y*x^(-2)`, ikkinçisi `2*y*x^(-3)`. `y` böyiça esa `x^(-1)`, u `y` da çiziqli bölgani uçun ikkinçi hosila nolga teng.
+
+Xato: `xy` va `x*y` bir xil emas.
+
+```maple
+f := xy/(x - y):
+diff(f, x);
+```
+
+Natija: `-xy/(x - y)^2`. Maple `xy` ni bitta nomli özgaruvçi deb oladi, köpaytma emas, şuning uçun u özgarmas sifatida qaraladi. Köpaytirişni aniq yozing: `x*y/(x - y)`. Bu holda `diff(f, x)` natijasi `-y^2/(x - y)^2` böladi. Maple bu xatoda xato bermaydi, şuning uçun har natijani qölda tekşiring.
+
+Yana bir tipik xato: `simlify` (`simplify` örniga, harf tuşib qolgan). Maple uni tanimagan funksiya sifatida qoldiradi va ifodani soddalaştirmaydi.
+
 ## 6. Integral
 
 Integral `int(ifoda, x)` bilan hisoblanadi. `Int` (katta harf bilan) integralni hisoblamay yozib körsatadi, `int` esa hisoblaydi:
@@ -381,6 +420,40 @@ Int(cos(x)/x, x = Pi/6 .. Pi/4) = evalf(int(cos(x)/x, x = Pi/6 .. Pi/4), 15);
 ```
 
 Natija: `0.322922981113732`. `evalf(ifoda, 15)` ifodani 15 xonali aniqlikda hisoblaydi. Nomi «evaluate float» degani.
+
+### Ikki karrali integral
+
+Ikki karrali integral `int` ni içma-iç yoziş bilan hisoblanadi. Avval içki integral (`x` böyiça) olinadi, keyin taşqi (`y` böyiça).
+
+```maple
+J := int(int(x*ln(y), x = 0 .. 4), y = 1 .. exp(1));
+```
+
+Natija: `8`. Qölda tekşiriş: `∫₀⁴ x dx = 8`, `∫₁ᵉ ln y dy = [y ln y - y]₁ᵉ = (e - e) - (0 - 1) = 1`. Ikkala natija köpaytiriladi: `8 · 1 = 8`.
+
+Xato: `x*ln*y` yozilsa, `ln` argumentsiz qoladi va integral hisoblanmaydi. Töğrisi: `x*ln(y)`.
+
+Içki integralning çegarasi boşqa özgaruvçiga boğliq bölsa, avval `x` böyiça hisoblanadi, natija `y` ni öz içiga oladi, şuning uçun taşqi integral uni `y` böyiça oladi:
+
+```maple
+J := int(int(sin(x + 2*y), x = y .. Pi/2 - y), y = 0 .. Pi/2);
+```
+
+Natija: `2/3`. Içki integral: `∫ᵧ^(π/2 - y) sin(x + 2y) dx = sin y + cos 3y`. Taşqi integral: `∫₀^(π/2) sin y dy = 1`, `∫₀^(π/2) cos 3y dy = -1/3`. Yiğindi `1 - 1/3 = 2/3`.
+
+Çegaralari özgarmas bölgan ikki karrali integral ham şu tartibda:
+
+```maple
+int(int(x + 2*y, x = 2 .. 3), y = 2 .. 6);
+```
+
+Natija: `42`. `∫₂³ (x + 2y) dx = 5/2 + 2y`, `∫₂⁶ (5/2 + 2y) dy = 10 + 32 = 42`.
+
+```maple
+int(int(cos(x)^2 + sin(y)^2, x = 0 .. Pi/4), y = 0 .. Pi/4);
+```
+
+Natija: `Pi^2/16`. `cos^2 x` ning `[0, π/4]` dagi integrali `π/8 + 1/4`, `sin^2 y` ninki `π/8 - 1/4`. Har biri ikkinçi özgaruvçi böyiça `π/4` uzunlikka köpaytiriladi: `(π/4)(π/8 + 1/4) + (π/4)(π/8 - 1/4) = π^2/16`.
 
 ## 7. Uziliş, ekstremum va oraliqdagi eng katta, eng kiçik qiymat
 
@@ -676,6 +749,55 @@ Bu animatsiyani Maple'da Play tugmasi bilan boşlaş mumkin. Quyida uning matplo
 
 <img src="/images/blog/maple-math-basics-with-examples/animate-plot3d-t.webp" alt="sin(x·t)·cos(y·t) sirti animatsiyasi, t 1 dan 3 gaçha; Maple animatsiyasining matplotlib nusxasi" loading="lazy" decoding="async" />
 
+## 10. Differensial tenglamalar
+
+Maple differensial tenglamani `dsolve` bilan yeçadi. Noma'lum funksiya `y(x)` körinişida yoziladi, hosila esa `diff(y(x), x)` yoki `D(y)` körinişida.
+
+### Birinçi tartibli çiziqli tenglama
+
+```maple
+eq := diff(y(x), x) + y(x)*cos(x) = cos(x):
+cond := y(0) = 1:
+dsolve({eq, cond}, y(x));
+```
+
+Natija: `y(x) = 1`. Qölda tekşiriş: `y = 1` bölsa `y' = 0`, çap tomonda `0 + cos x = cos x` böladi. `y(0) = 1` ham bajariladi.
+
+Boşlanğiç şartsiz `dsolve(eq, y(x))` umumiy yeçimni beradi: `y = 1 + C·e^(-sin x)`. `y(0) = 1` şartdan `C = 0` çiqadi, şuning uçun yağona yeçim `y = 1`.
+
+### Ikkinçi tartibli tenglama: sonli yeçim
+
+Tenglama va boşlanğiç şartlar `{ }` içida, vergul bilan ajratilib beriladi:
+
+```maple
+de := diff(y(x), x$2) + diff(y(x), x) + 2 = 0:
+f := dsolve({de, y(0) = 0, D(y)(0) = -2}, y(x), type = numeric, method = dverk78):
+f(4);
+```
+
+Natija: taqriban `-8`. Aniq yeçim `y = -2x`: tekşiriş uçun `y'' = 0`, `y' = -2`, şuning uçun `y'' + y' + 2 = 0 - 2 + 2 = 0`; `y(0) = 0`, `y'(0) = -2`. Demak `y(4) = -8`. Sonli usul bu qiymatni taqribiy beradi, uni aniq javob bilan solişturiş mumkin.
+
+Xato: tenglamalarni `y*{...}` körinişida köpaytirmang. Maple bunday yozuvda `differential system must be entered as a list or set` degan xato beradi. Töğri yozuv: `dsolve({de, y(0) = 0, D(y)(0) = -2}, ...)`.
+
+### Tenglamalar sistemasi
+
+Ikki noma'lum funksiyali sistema: `x(t)` va `y(t)`.
+
+```maple
+sys := {diff(x(t), t) = -4*x(t) - 2*y(t) + 2/(exp(t) - 1),
+        diff(y(t), t) = 6*x(t) + 3*y(t) - 3/(exp(t) - 1)}:
+dsolve(sys, {x(t), y(t)});
+```
+
+Natija (umumiy yeçim, `_C1` va `_C2` — ixtiyoriy doimiylar):
+
+```text
+x(t) = (2 + 2 ln(e^t - 1) - _C1) / e^t + _C2
+y(t) = -2 _C2 - 3 e^(-t) ln(e^t - 1) + (3/2) e^(-t) _C1 - 3 e^(-t)
+```
+
+Tekşiriş: ikkala funksiyani hosilalab, sistemaning ikkala tenglamasiga qöyiş mumkin. Hisoblaganda ayniyat hosil böladi, ya'ni yeçim töğri.
+
 ## Buyruqlar jadvali
 
 | Buyruq | Vazifasi |
@@ -699,5 +821,6 @@ Bu animatsiyani Maple'da Play tugmasi bilan boşlaş mumkin. Quyida uning matplo
 | `spacecurve` | fazoviy egri çiziq (`with(plots)` kerak) |
 | `sphereplot` | sfera (`theta`, `phi` burçaklari bilan) |
 | `animate` | parametr qiymatlari bilan kadrlar ketma-ketligi (`with(plots)` kerak) |
+| `dsolve` | differensial tenglama va sistemalar (`type = numeric` bilan sonli yeçim) |
 
 Maple buyruqni bajaradi, lekin nötöğri kiritilgan ifodaga ham natija beradi. Şuning uçun har bir natijani qölda, heç bölmasa bitta misolda tekşiring.
