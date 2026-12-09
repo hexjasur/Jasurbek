@@ -771,8 +771,6 @@ f := dsolve({cond, de}, y(x), type = numeric, method = dverk78); f(4);
 
 Natija taqriban `-8`. Aniq yeçim `y = -2x`, şuning uçun `y(4) = -8`.
 
-Xato: `dsolve(y*{cond, de}, ...)` deb yozsangiz, Maple `differential system must be entered as a list or set` deb xato beradi. Tenglamalarni `{ }` içiga olişi kerak.
-
 Sistema:
 
 ```maple
