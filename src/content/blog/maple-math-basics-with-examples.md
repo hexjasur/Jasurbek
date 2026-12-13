@@ -2,8 +2,8 @@
 title: "Maple'da matematika: soddalaştiriş, tenglamalar, hosila va integral"
 description: "Maple bilan soddalaştiriş, tenglama, matritsa, hosila, integral, 2D va 3D grafiklar hamda animatsiyalar: har bir misolning kodi, natijasi va qölda tekşiruvi."
 pubDate: 2026-11-05
-updatedDate: 2026-12-09
-tags: ["maple", "matematika", "programming", "universitet", "algebra", "hosila", "integral", "grafik", "3d", "animatsiya", "differensial-tenglama"]
+updatedDate: 2026-12-13
+tags: ["maple", "matematika", "programming", "universitet", "algebra", "hosila", "integral", "grafik", "3d", "animatsiya", "differensial-tenglama", "teylor"]
 ---
 
 4-kurs, 7-semestrda Maple dasturida amaliy maşğulotlar ötkazdik. Maple — ifodalarni soddalaştiradigan, tenglamalarni yeçadigan, hosila va integral hisoblaydigan kompyuter algebra tizimi.
@@ -751,7 +751,9 @@ Bu animatsiyani Maple'da Play tugmasi bilan boşlaş mumkin. Quyida uning matplo
 
 ## 10. Differensial tenglamalar
 
-Differensial tenglama `dsolve` bilan yeçiladi. Noma'lum funksiya `y(x)`, hosila `diff(y(x), x)`.
+Differensial tenglama `dsolve` bilan yeçiladi. Noma'lum funksiya `y(x)`, hosila `diff(y(x), x)` yoki `diff(y(x), x$2)` körinişida yoziladi. Boşlanğiç şartlar tenglama bilan birga beriladi.
+
+### Birinçi tartibli tenglama
 
 ```maple
 eq := diff(y(x), x) + y(x)*cos(x) = cos(x):
@@ -759,31 +761,125 @@ cond := y(0) = 1:
 dsolve({eq, cond}, y(x));
 ```
 
-Natija: `y(x) = 1`. Tekşiriş: `y = 1` da `y' = 0`, demak `0 + cos x = cos x`.
+Natija: `y(x) = 1`.
 
-Ikkinçi tartibli tenglama, sonli yeçim:
+Tekşiriş: integrallovçi köpaytuvçi `e^(sin x)` ga teng. Tenglamani şunga köpaytirsak `(y e^(sin x))' = cos(x) e^(sin x)`, bundan `y = 1 + C e^(-sin x)`. `y(0) = 1` bölgani uçun `C = 0`, demak `y = 1`.
+
+### Ikkinçi tartibli tenglama: sonli yeçim
 
 ```maple
 de := diff(y(x), x$2) + diff(y(x), x) + 2 = 0:
-cond := y(0) = 0, (D(y))(0) = -2;
-f := dsolve({cond, de}, y(x), type = numeric, method = dverk78); f(4);
+cond := {y(0) = 0, D(y)(0) = -2}:
+f := dsolve({cond, de}, y(x), type = numeric, method = dverk78):
+f(4);
 ```
 
-Natija taqriban `-8`. Aniq yeçim `y = -2x`, şuning uçun `y(4) = -8`.
+Sonli usul (`dverk78`) qiymatni taqriban beradi, natija `-8` ga yaqin çiqadi.
 
-Sistema:
+Aniq yeçim bilan soliştiramiz. Umumiy yeçim `y = -2x + C1 + C2 e^(-x)`. `y(0) = 0` dan `C1 + C2 = 0`. `y'(0) = -2` dan `-2 - C2 = -2`, demak `C2 = 0`, `C1 = 0`. Şunda `y = -2x` va `y(4) = -8`.
+
+### Tenglamalar sistemasi
 
 ```maple
-sys := diff(x(t), t) = -4*x(t)-2*y(t)+2/(exp(t)-1), diff(y(t), t) = 6*x(t)+3*y(t)-3/(exp(t)-1);
+sys := diff(x(t), t) = -4*x(t) - 2*y(t) + 2/(exp(t) - 1),
+       diff(y(t), t) = 6*x(t) + 3*y(t) - 3/(exp(t) - 1);
 dsolve({sys}, {x(t), y(t)});
 ```
 
-Natija (`_C1`, `_C2` — ixtiyoriy doimiylar):
+Natija (`_C1`, `_C2` ixtiyoriy doimiylar):
 
 ```text
-x(t) = (2 + 2 ln(e^t - 1) - _C1) / e^t + _C2
-y(t) = -2 _C2 - 3 e^(-t) ln(e^t - 1) + (3/2) e^(-t) _C1 - 3 e^(-t)
+x(t) = (2 + 2*ln(exp(t) - 1) - _C1)/exp(t) + _C2
+y(t) = -2*_C2 - 3*exp(-t)*ln(exp(t) - 1) + 3/2*exp(-t)*_C1 - 3*exp(-t)
 ```
+
+### Keng tarqalgan xatolar
+
+`y*{...}` yozuvi xato beradi:
+
+```maple
+f := dsolve(y*{cond, de}, y(x), type = numeric, method = dverk78);
+```
+
+Maple xato beradi: `differential system must be entered as a list or set of differential equations with initial or boundary conditions`. Sabab: töplamni `y` ga köpaytiriş `dsolve` uçun ma'noga ega emas. Töğri yozuv `dsolve({cond, de}, y(x), ...)`: tenglama va şartlar bitta töplamda, köpaytirişsiz.
+
+Ikkinçi xato: `simlify` yozilgan. Maple uni buyruq deb tanimaydi va ifodani özgartirmasdan qaytaradi. Töğri nomi `simplify`.
+
+## 11. Teylor qatori: mtaylor
+
+Funksiyani nuqta atrofida köphadga yoyiş — Teylor qatori. Bir özgaruvçili funksiya uçun `taylor` işlatiladi, bir neça özgaruvçili funksiya uçun esa `mtaylor`:
+
+```maple
+mtaylor(f, [x = a, y = b], n);
+```
+
+- `[x = a, y = b]` — yoyiş nuqtasi.
+- `n` — tartib. Maple umumiy darajasi `n - 1` dan oşmaydigan hadlarni beradi (`x^i y^j`, bunda `i + j <= n - 1`).
+
+Natijani qölda tekşiriş uçun ikki narsa kifoya: doimiy had — funksiyaning nuqtadagi qiymati, birinçi darajali hadlar — xususiy hosilalar (`(x - a)` va `(y - b)` bilan köpaytirilgan).
+
+### Misol 1: ildizli sirt
+
+```maple
+f := mtaylor(4*sqrt(-x^2-y^2+1), [x = 0, y = 0], 9);
+```
+
+Natija (`n = 9`, daraja 8 gaça):
+
+```text
+4 - 2*x^2 - 2*y^2
+  - x^4/2 - x^2*y^2 - y^4/2
+  - x^6/4 - 3/4*x^4*y^2 - 3/4*x^2*y^4 - y^6/4
+  - 5/32*x^8 - 5/8*x^6*y^2 - 15/16*x^4*y^4 - 5/8*x^2*y^6 - 5/32*y^8
+```
+
+Tekşiriş: `(0, 0)` da `4*sqrt(1) = 4`, demak doimiy had `4`. `u = x^2 + y^2` deb olsak, `4*sqrt(1 - u) ≈ 4 - 2u`, şuning uçun kvadratik hadlar `-2x^2 - 2y^2`.
+
+### Misol 2: ildiz va kosinus
+
+```maple
+f := mtaylor(3^(1/4)*x + cos(y-3)^3, [x = 0, y = 0], 6);
+```
+
+Natija (`n = 6`, daraja 5 gaça):
+
+```text
+3^(1/4)*x + cos(3)^3 + 3*sin(3)*cos(3)^2*y
+  + (3*cos(3) - 9/2*cos(3)^3)*y^2
+  + (sin(3) - 9/2*sin(3)*cos(3)^2)*y^3
+  + (27/8*cos(3)^3 - 5/2*cos(3))*y^4
+  + (81/40*sin(3)*cos(3)^2 - 1/2*sin(3))*y^5
+```
+
+Tekşiriş: `x = 0, y = 0` da `cos(-3)^3 = cos(3)^3`, natijaning birinçi hadi şu. `x` oldidagi koeffitsient `3^(1/4)`. `y` oldidagi koeffitsient: `d/dy cos^3(y - 3) = -3 cos^2(y - 3) sin(y - 3)`, `y = 0` da bu `3 cos^2(3) sin(3)` ga teng.
+
+### Misol 3: ikki özgaruvçili körsatkiçli funksiya
+
+```maple
+f := mtaylor(2^(y^x) - 3^(x*y), [x = 1, y = 1], 5);
+```
+
+Natija (`n = 5`, daraja 4 gaça). Hadlar `(x - 1)` va `(y - 1)` böyiça darajalab yozilgan:
+
+```text
+-1
+-3*(x-1)*ln(3) - 3*(y-1)*ln(3) + 2*(y-1)*ln(2)
+(y-1)^2*ln(2)^2 - 3*(x-1)^2*ln(3)^2/2 - 3*(y-1)^2*ln(3)^2/2
+  - 3*(x-1)*(y-1)*ln(3)^2 - 3*(x-1)*(y-1)*ln(3) + 2*(x-1)*(y-1)*ln(2)
+-(x-1)^3*ln(3)^3/2 - (y-1)^3*ln(3)^3/2 + (y-1)^3*ln(2)^3/3
+  + (x-1)*(y-1)^2*ln(2) - 3*(x-1)*(y-1)^2*ln(3)^2 - 3*(x-1)^2*(y-1)*ln(3)^2
+  + 2*(x-1)*(y-1)^2*ln(2)^2 - 3*(x-1)*(y-1)^2*ln(3)^3/2 - 3*(x-1)^2*(y-1)*ln(3)^3/2
+-(x-1)^4*ln(3)^4/8 - (y-1)^4*ln(3)^4/8 + (y-1)^4*ln(2)^4/12
+  + (x-1)*(y-1)^3*ln(2)^2 + (x-1)*(y-1)^3*ln(2)^3 + (x-1)^2*(y-1)^2*ln(2)^2
+  + (x-1)^2*(y-1)^2*ln(2) - 3*(x-1)^2*(y-1)^2*ln(3)^3 - 3*(x-1)*(y-1)^3*ln(3)^3/2
+  - 3*(x-1)^3*(y-1)*ln(3)^3/2 - 3*(x-1)^2*(y-1)^2*ln(3)^2/2
+  - 3*(x-1)^2*(y-1)^2*ln(3)^4/4 - (x-1)*(y-1)^3*ln(3)^4/2 - (x-1)^3*(y-1)*ln(3)^4/2
+  - (x-1)*(y-1)^3*ln(2)/3
+```
+
+Tekşiriş: `(1, 1)` da `2^1 - 3^1 = -1`, bu doimiy had. `x` böyiça hosila `2^(y^x) ln2 y^x ln y - 3^(xy) ln3 y` körinişida, `(1, 1)` da `ln 1 = 0` bölgani uçun `-3 ln3` ga teng. `y` böyiça hosila `2^(y^x) ln2 x y^(x-1) - 3^(xy) ln3 x = 2 ln2 - 3 ln3`. Ikkala koeffitsient ham yuqoridagi natijaga mos.
+
+Bu natijalar Maple'ning 2D çiqişining töğridan-töğri yozilgan şakli emas, balki bir xil ifodaning qayta yozilgani. Har bir misolda doimiy va birinçi darajali hadlarni yuqoridagi qölda tekşiriş bilan soliştiriş mumkin.
 
 ## Buyruqlar jadvali
 
@@ -809,5 +905,6 @@ y(t) = -2 _C2 - 3 e^(-t) ln(e^t - 1) + (3/2) e^(-t) _C1 - 3 e^(-t)
 | `sphereplot` | sfera (`theta`, `phi` burçaklari bilan) |
 | `animate` | parametr qiymatlari bilan kadrlar ketma-ketligi (`with(plots)` kerak) |
 | `dsolve` | differensial tenglama va sistemalar (`type = numeric` bilan sonli yeçim) |
+| `mtaylor` | köp özgaruvçili funksiyani nuqta atrofida köphadga yoyiş (bir özgaruvçili uçun `taylor`) |
 
 Maple buyruqni bajaradi, lekin nötöğri kiritilgan ifodaga ham natija beradi. Şuning uçun har bir natijani qölda, heç bölmasa bitta misolda tekşiring.

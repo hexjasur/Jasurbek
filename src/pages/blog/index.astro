@@ -76,6 +76,11 @@ const totalPosts = sortedPosts.length;
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
               <span>{formatDate(post.data.pubDate)}</span>
             </time>
+            {post.data.updatedDate && new Date(post.data.updatedDate).toISOString().slice(0, 10) !== new Date(post.data.pubDate).toISOString().slice(0, 10) && (
+              <time datetime={new Date(post.data.updatedDate).toISOString()} class="card-date card-updated">
+                <span>Updated on: {formatDate(post.data.updatedDate)}</span>
+              </time>
+            )}
             <span class="meta-dot">•</span>
             <span class="card-read-time">{readingTime(post.body)} min read</span>
           </div>
