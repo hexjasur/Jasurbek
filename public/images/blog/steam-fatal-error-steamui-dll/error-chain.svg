@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img" aria-labelledby="t1 d1">
+  <title id="t1">Error chain</title>
+  <desc id="d1">Steam launch leads to a fatal error. The error is caused by a corrupted or half-finished update of steamui.dll.</desc>
+  <rect width="720" height="220" rx="14" fill="#f7f5ef"/>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/>
+    </marker>
+  </defs>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#1f2328">
+    <rect x="30" y="70" width="170" height="80" rx="10" fill="#ffffff" stroke="#1f2328" stroke-width="2"/>
+    <text x="115" y="104" text-anchor="middle" font-weight="bold">Launch Steam</text>
+    <text x="115" y="128" text-anchor="middle" font-size="13">steam.exe</text>
+
+    <rect x="260" y="70" width="200" height="80" rx="10" fill="#fff4f2" stroke="#b42318" stroke-width="2"/>
+    <text x="360" y="104" text-anchor="middle" font-weight="bold" fill="#b42318">Fatal Error</text>
+    <text x="360" y="128" text-anchor="middle" font-size="13">steamui.dll not loaded</text>
+
+    <rect x="520" y="70" width="170" height="80" rx="10" fill="#ffffff" stroke="#1f2328" stroke-width="2"/>
+    <text x="605" y="104" text-anchor="middle" font-weight="bold">Likely cause</text>
+    <text x="605" y="128" text-anchor="middle" font-size="13">broken update</text>
+
+    <line x1="200" y1="110" x2="256" y2="110" stroke="#1f2328" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="460" y1="110" x2="516" y2="110" stroke="#1f2328" stroke-width="2" marker-end="url(#arr)"/>
+  </g>
+  <text x="360" y="195" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#5b5f66">Steam's core UI library was missing or corrupted.</text>
+</svg>

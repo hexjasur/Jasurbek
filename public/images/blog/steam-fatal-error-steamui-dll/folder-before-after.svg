@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" aria-labelledby="t2 d2">
+  <title id="t2">Steam folder before and after cleanup</title>
+  <desc id="d2">Before: many files and folders in the Steam directory. After: only steamapps, userdata and steam.exe remain.</desc>
+  <rect width="720" height="300" rx="14" fill="#f7f5ef"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#1f2328">
+    <text x="130" y="40" text-anchor="middle" font-weight="bold" font-family="system-ui, sans-serif">Before</text>
+    <rect x="40" y="56" width="180" height="220" rx="10" fill="#ffffff" stroke="#1f2328" stroke-width="2"/>
+    <text x="60" y="84">steamapps/</text>
+    <text x="60" y="108">userdata/</text>
+    <text x="60" y="132">steam.exe</text>
+    <text x="60" y="164" fill="#8a8f98">bin/</text>
+    <text x="60" y="188" fill="#8a8f98">config/</text>
+    <text x="60" y="212" fill="#8a8f98">steamui.dll</text>
+    <text x="60" y="236" fill="#8a8f98">logs/</text>
+    <text x="60" y="260" fill="#8a8f98">...</text>
+
+    <line x1="240" y1="150" x2="290" y2="150" stroke="#1f2328" stroke-width="2"/>
+    <polygon points="290,140 306,150 290,160" fill="#1f2328"/>
+    <text x="268" y="136" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#5b5f66">delete</text>
+
+    <text x="580" y="40" text-anchor="middle" font-weight="bold" font-family="system-ui, sans-serif">After</text>
+    <rect x="330" y="56" width="350" height="220" rx="10" fill="#ffffff" stroke="#1f7a4d" stroke-width="2"/>
+    <rect x="350" y="80" width="310" height="40" rx="6" fill="#e8f5ee"/>
+    <text x="370" y="106">steamapps/   games and installs</text>
+    <rect x="350" y="130" width="310" height="40" rx="6" fill="#e8f5ee"/>
+    <text x="370" y="156">userdata/    account, saves, screenshots</text>
+    <rect x="350" y="180" width="310" height="40" rx="6" fill="#e8f5ee"/>
+    <text x="370" y="206">steam.exe    launcher, re-downloads the rest</text>
+  </g>
+</svg>
