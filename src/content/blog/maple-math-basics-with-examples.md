@@ -2,7 +2,7 @@
 title: "Maple'da matematika: soddalaştiriş, tenglamalar, hosila va integral"
 description: "Maple bilan soddalaştiriş, tenglama, matritsa, hosila, integral, 2D va 3D grafiklar hamda animatsiyalar: har bir misolning kodi, natijasi va qölda tekşiruvi."
 pubDate: 2026-11-05
-updatedDate: 2026-12-13
+updatedDate: 2026-12-24
 tags: ["maple", "matematika", "programming", "universitet", "algebra", "hosila", "integral", "grafik", "3d", "animatsiya", "differensial-tenglama", "teylor"]
 ---
 
@@ -717,7 +717,7 @@ Maple'dan olingan kadr, `c = 0.5` ga mos: sinus nollari `±2π` da, bu `sin(0.5x
 
 Bu animatsiyani Maple'da Play tugmasi bilan boşlaş mumkin. Quyida uning matplotlib bilan çizilgan nusxasi körsatilgan, u şu formula va `c` oraligi asosida yasalgan.
 
-<img src="/images/blog/maple-math-basics-with-examples/animate-sin-c.webp" alt="sin(c·x) animatsiyasi, c 0.5 dan 3 gaçha; Maple animatsiyasining matplotlib nusxasi" loading="lazy" decoding="async" />
+<video data-autoplay src="/images/blog/maple-math-basics-with-examples/animate-sin-c.mp4" poster="/images/blog/maple-math-basics-with-examples/animate-sin-c-poster.webp" width="480" height="240" aria-label="sin(c·x) animatsiyasi, c 0.5 dan 3 gaçha; Maple animatsiyasining matplotlib nusxasi" loop muted playsinline controls preload="none"></video>
 
 Aylana uçun, `implicitplot` bilan:
 
@@ -732,7 +732,7 @@ Aylana burçakli körinadi, çunki `implicitplot` nuqtalarni kam oladi. Silliqro
 
 Aylana animatsiyasini ham Maple'da boşlaş mumkin. Quyida uning matplotlib bilan çizilgan nusxasi r = 1 dan 5 gaçha kengayişni körsatadi.
 
-<img src="/images/blog/maple-math-basics-with-examples/animate-aylana-r.webp" alt="x² + y² = r² aylanasi, r 1 dan 5 gaçha kengayadi; Maple animatsiyasining matplotlib nusxasi" loading="lazy" decoding="async" />
+<video data-autoplay src="/images/blog/maple-math-basics-with-examples/animate-aylana-r.mp4" poster="/images/blog/maple-math-basics-with-examples/animate-aylana-r-poster.webp" width="320" height="320" aria-label="x² + y² = r² aylanasi, r 1 dan 5 gaçha kengayadi; Maple animatsiyasining matplotlib nusxasi" loop muted playsinline controls preload="none"></video>
 
 Uç ölçamli animatsiya:
 
@@ -747,7 +747,7 @@ Maple kadri `t = 1` da. Yuqori çap burçakda parametr qiymati çiqadi.
 
 Bu animatsiyani Maple'da Play tugmasi bilan boşlaş mumkin. Quyida uning matplotlib bilan çizilgan nusxasi, t 1 dan 3 gaçha. Formula Maple'dagi bilan bir xil. Rang (`x + y` ga qarab) va şaffoflik Maple'dagiga yaqinlaşdirilgan, lekin kamera burçagi aynan bir xil emas.
 
-<img src="/images/blog/maple-math-basics-with-examples/animate-plot3d-t.webp" alt="sin(x·t)·cos(y·t) sirti animatsiyasi, t 1 dan 3 gaçha; Maple animatsiyasining matplotlib nusxasi" loading="lazy" decoding="async" />
+<video data-autoplay src="/images/blog/maple-math-basics-with-examples/animate-plot3d-t.mp4" poster="/images/blog/maple-math-basics-with-examples/animate-plot3d-t-poster.webp" width="432" height="378" aria-label="sin(x·t)·cos(y·t) sirti animatsiyasi, t 1 dan 3 gaçha; Maple animatsiyasining matplotlib nusxasi" loop muted playsinline controls preload="none"></video>
 
 ## 10. Differensial tenglamalar
 

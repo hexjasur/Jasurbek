@@ -17,7 +17,8 @@ bun install        # install dependencies
 bun run dev        # dev server on http://localhost:4321
 bun run check      # astro check (type-check)
 bun run build      # production build + Pagefind index
-bun run preview    # preview the build (search only works here)
+bun run preview    # preview the build (article search only works here)
+bun run images     # rebuild the responsive image variants
 ```
 
 Run `bun run build` before pushing. It validates frontmatter against the content schema.
@@ -30,7 +31,9 @@ src/content.config.ts   Blog schema: title, description, pubDate, updatedDate?, 
 src/pages/          Routes (blog, tools, playground, projects, og, rss)
 src/data/           tools.ts and playground.ts (register new tools/demos here)
 src/lib/            Blog helpers, JSON-LD, OG rendering, URL helpers
-src/components/     Header, Footer, Seo, TOC, SearchPalette, Comments
+src/components/     Header, Footer, Seo, TOC, SearchPalette (search + commands), Comments
+src/scripts/site.ts Site-wide behaviour: theme, menu, dialogs, copy buttons, image viewer
+src/plugins/        rehype plugin applied to every Markdown post
 public/images/      Static assets
 .claude/skills/     Agent skills (anthropic-models-uz: Uzbek posts about Claude models)
 ```
@@ -91,7 +94,7 @@ Before writing or editing any post, read `docs/blog-writing.md` (structure, tone
 - Start body sections at `##` (the page title is the `h1`). Use `###` for subsections so the table of contents works.
 - Post page, OG image, RSS entry, sitemap entry, tag pages and search entry are generated automatically. Do not add them by hand.
 - Factual posts (statistics, laws, rates, prices) must cite their sources with links, quote figures as the source states them, label your own calculations, and state the "as of" date. Prefer official sources (`lex.uz`, `gov.uz`, `stat.uz`, `soliq.uz`) over commercial blogs.
-- Internal links are site-root relative, for example `/tools/uzbek-alphabet`.
+- Internal links are site-root relative, for example `/tools/uzbek-alphabet/`. End them with a slash: GitHub Pages answers the version without it with a redirect.
 
 ## Agent skills
 
@@ -104,6 +107,11 @@ Reusable agent skills live in `.claude/skills/<name>/SKILL.md`.
 - Keep the client-side JavaScript footprint small; prefer static Astro components.
 - Search (Pagefind) is loaded in `src/components/SearchPalette.astro` through a native `import()` created with `new Function`. Do not replace it with a plain `import(...)`: Vite wraps it in a preload helper whose `__VITE_PRELOAD__` placeholder is left undefined in the inlined production script, which silently breaks search on the deployed site. After touching search code, run `bun run build` + `bun run preview` and test search in a browser (it never works in `bun run dev`).
 - Reuse the flora theme tokens from `src/styles/global.css`; do not introduce new colors ad hoc.
+- Page scripts run again after every client-side navigation. Set a page up inside `document.addEventListener('astro:page-load', ...)`. Add `document` or `window` listeners once at module level, or remove them with an `AbortController`.
+- When you call `history.replaceState`, pass `history.state` as the first argument. `null` erases the router state and breaks the Back button.
+- Do not animate `::view-transition-*(root)` for page navigation. The overlay hides the custom cursor and blocks clicks. The circular reveal is only for `html.theme-switching`.
+- The language of a post is detected in `postLang()` (`src/lib/blog.ts`); there is no frontmatter field for it.
+- Animated images: use a muted `<video data-autoplay>` with a poster, not an animated WebP or GIF. When a decorative or project card image changes, update `scripts/optimize-images.mjs` and run `bun run images`.
 - Register new tools in `src/data/tools.ts` and new playground demos in `src/data/playground.ts`.
 - Keep user-facing copy accessible: alt text, visible focus states, reduced-motion support.
 - Do not commit `dist/`, `node_modules/` or `.astro/`.

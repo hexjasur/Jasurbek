@@ -82,7 +82,7 @@ const SCRIPTS = [
   headerTitle={SITE_CONFIG.domain}
 >
   <div class="back-link-wrap">
-    <a href={`${baseUrl}playground`} class="back-link">&larr; Back to playground</a>
+    <a href={`${baseUrl}playground/`} class="back-link">&larr; Back to playground</a>
   </div>
 
   <div class="blog-intro">
@@ -90,7 +90,7 @@ const SCRIPTS = [
   </div>
 
   <section class="tools-box git-box">
-    <h2 class="page-title"><svg class="title-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2" /><circle cx="6" cy="19" r="2" /><circle cx="18" cy="8" r="2" /><path d="M6 7v10" /><path d="M18 10c0 4-6 3-11 7" /></svg> Git Playground</h2>
+    <h1 class="page-title"><svg class="title-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2" /><circle cx="6" cy="19" r="2" /><circle cx="18" cy="8" r="2" /><path d="M6 7v10" /><path d="M18 10c0 4-6 3-11 7" /></svg> Git Playground</h1>
     <p class="page-lead">
       Learn Git by doing. Edit a file, stage it, commit, branch, sync with a remote and watch the graph change.
       Every command is simulated in your browser, so you can break things safely. New to Git?
@@ -249,7 +249,7 @@ const SCRIPTS = [
   </section>
 
   <div class="page-footer-nav">
-    <a href={`${baseUrl}playground`} class="back-link">&larr; Back to playground</a>
+    <a href={`${baseUrl}playground/`} class="back-link">&larr; Back to playground</a>
   </div>
 </Layout>
 
@@ -393,8 +393,9 @@ const SCRIPTS = [
   .git-remote-notes h3:first-child { margin-top: 0; }
   .git-remote-notes p { margin: 0; font-size: 0.92rem; line-height: 1.6; color: var(--text-main); }
 
-  .git-scripts { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
+  .git-scripts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1rem; }
   .git-script {
+    min-width: 0;
     border: 1px solid var(--border-color);
     border-radius: 12px;
     background: var(--card-bg, #fff);
@@ -441,10 +442,10 @@ const SCRIPTS = [
     padding: 0.8rem 1rem;
     background: var(--card-bg, #fff);
   }
-  .git-quiz > summary { cursor: pointer; font-weight: 700; color: var(--text-strong); }
+  .git-quiz > summary { cursor: var(--cursor-pointer); font-weight: 700; color: var(--text-strong); }
   .git-quiz ol { margin: 0.8rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.8rem; }
   .git-quiz p { margin: 0 0 0.3rem; line-height: 1.55; color: var(--text-main); }
-  .git-quiz details summary { cursor: pointer; font-size: 0.88rem; color: var(--text-soft); }
+  .git-quiz details summary { cursor: var(--cursor-pointer); font-size: 0.88rem; color: var(--text-soft); }
   .git-quiz details p { margin-top: 0.4rem; }
 </style>
 

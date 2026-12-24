@@ -1,6 +1,6 @@
 # Adding a tool or playground demo
 
-Tools and playground demos are listed in one place each. Both lists feed the index pages, OG images and the terminal page.
+Tools and playground demos are listed in one place each. Both lists feed the index pages, OG images and the terminal page and the `Ctrl` + `K` palette.
 
 ## A new tool
 
@@ -10,7 +10,7 @@ Tools and playground demos are listed in one place each. Both lists feed the ind
 ```ts
 {
   id: 'my-tool',
-  num: 13,
+  num: 15,
   title: 'My Tool',
   description: 'One sentence that says what the tool does.',
   slug: 'my-tool',
@@ -26,6 +26,8 @@ Use the next free `num`. The list is sorted by `num`, highest first.
 
 ## Rules
 
+- Run the page's setup on `astro:page-load`, so it also works when someone arrives from another page or comes back.
+- Give every input a `<label>` or an `aria-label`.
 - Use the flora theme tokens from `src/styles/global.css`. Do not add new colors ad hoc.
 - Keep client-side JavaScript small. Prefer static Astro components.
 - Give interactive controls visible focus states and support reduced motion.

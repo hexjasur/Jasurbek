@@ -26,9 +26,10 @@ The dev server runs at http://localhost:4321.
 | `bun run check` | Type-check with `astro check` |
 | `bun run build` | Production build and Pagefind search index |
 | `bun run preview` | Serve the built site |
+| `bun run images` | Rebuild the responsive image variants |
 
 ## Good to know
 
-- Search (Pagefind) only works after `bun run build` and `bun run preview`. It does not work in `bun run dev`.
+- `Ctrl` + `K` opens the palette everywhere, but article search (Pagefind) needs `bun run build` and `bun run preview`. In `bun run dev` you only get pages and actions.
 - Run `bun run build` before pushing. It also validates blog frontmatter against the schema.
 - Do not commit `dist/`, `node_modules/` or `.astro/`.

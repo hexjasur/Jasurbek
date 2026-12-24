@@ -1,0 +1,267 @@
+---
+import BackLink from '../../components/BackLink.astro';
+import PageDates from '../../components/PageDates.astro';
+import Layout from '../../layouts/Layout.astro';
+import { SITE_CONFIG } from '../../config';
+---
+
+<Layout
+  title={`Image Compressor & WebP Converter | ${SITE_CONFIG.author}`}
+  description="Compress and resize JPG, PNG and WebP images, or convert them to WebP. Several files at once, processed in your browser and never uploaded."
+  activePage="tools"
+  headerTitle={SITE_CONFIG.domain}
+>
+  <BackLink />
+  <div class="blog-intro"><PageDates published="2026-12-24" /></div>
+
+  <section class="tools-box">
+    <h1 class="page-title">🖼️ Image Compressor & WebP Converter</h1>
+    <p class="page-lead">
+      Make images smaller before you put them on a website or send them to someone.
+      The work happens in your browser, so the files are not uploaded anywhere.
+    </p>
+
+    <div class="ic-options">
+      <div>
+        <label for="ic-format" class="field-label field-label-block">Format</label>
+        <select id="ic-format" class="tools-select">
+          <option value="image/webp">WebP (smallest)</option>
+          <option value="image/jpeg">JPG</option>
+          <option value="image/png">PNG (lossless)</option>
+        </select>
+      </div>
+      <div>
+        <label for="ic-width" class="field-label field-label-block">Max width</label>
+        <select id="ic-width" class="tools-select">
+          <option value="0">Keep original</option>
+          <option value="2560">2560 px</option>
+          <option value="1920">1920 px</option>
+          <option value="1280">1280 px</option>
+          <option value="800">800 px</option>
+          <option value="400">400 px</option>
+        </select>
+      </div>
+      <div>
+        <label for="ic-quality" class="field-label field-label-block">Quality: <output id="ic-quality-value" for="ic-quality">80</output></label>
+        <input id="ic-quality" type="range" min="30" max="100" step="5" value="80" />
+      </div>
+    </div>
+
+    <label class="ic-drop" id="ic-drop">
+      <input id="ic-files" type="file" accept="image/*" multiple class="ic-file-input" />
+      <strong>Drop images here or click to choose</strong>
+      <span>You can also paste a screenshot with Ctrl + V</span>
+    </label>
+
+    <p id="ic-summary" class="ic-summary" role="status"></p>
+    <ul id="ic-list" class="ic-list"></ul>
+
+    <div class="tools-buttons">
+      <button class="btn" id="ic-download-all" type="button" hidden>Download all</button>
+      <button class="btn btn-secondary" id="ic-clear" type="button" hidden>Clear</button>
+    </div>
+  </section>
+
+  <BackLink position="bottom" />
+</Layout>
+
+<style is:global>
+  .ic-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: 1rem;
+    margin: 1.25rem 0;
+  }
+  .ic-options .tools-select, .ic-options input { width: 100%; }
+  .ic-options input[type='range'] { margin-top: 0.6rem; accent-color: var(--btn-bg); }
+
+  .ic-drop {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    padding: 2.25rem 1rem;
+    border: 2px dashed var(--border-color);
+    border-radius: 12px;
+    background: var(--surface-2);
+    text-align: center;
+  }
+  .ic-drop span { font-size: 0.88rem; color: var(--text-soft); }
+  .ic-drop:hover, .ic-drop.is-over { background: var(--surface-3); }
+  .ic-drop:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .ic-file-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+
+  .ic-summary { margin: 1rem 0 0; font-weight: 600; color: var(--text-strong); }
+  .ic-list { margin: 0.5rem 0 1rem; padding: 0; list-style: none; }
+  .ic-item {
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    gap: 0.25rem 1rem;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--line-soft);
+  }
+  .ic-item img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line-soft); }
+  .ic-name { display: block; font-weight: 600; overflow-wrap: anywhere; color: var(--text-strong); }
+  .ic-sizes { font-size: 0.85rem; color: var(--text-soft); }
+</style>
+
+<script>
+  type Item = { file: File; blob?: Blob; url?: string; width?: number; height?: number; failed?: boolean };
+
+  const formatSize = (bytes: number) =>
+    bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+
+  const extensions: Record<string, string> = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
+
+  let cleanup: AbortController | undefined;
+
+  function setupCompressor() {
+    cleanup?.abort();
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const drop = $('ic-drop');
+    if (!drop) return;
+    const files = $<HTMLInputElement>('ic-files');
+    const format = $<HTMLSelectElement>('ic-format');
+    const width = $<HTMLSelectElement>('ic-width');
+    const quality = $<HTMLInputElement>('ic-quality');
+    const list = $('ic-list');
+    const summary = $('ic-summary');
+    const downloadAll = $<HTMLButtonElement>('ic-download-all');
+    const clear = $<HTMLButtonElement>('ic-clear');
+
+    let items: Item[] = [];
+    // Changing an option restarts the work; a run that is no longer the latest stops.
+    let run = 0;
+    cleanup = new AbortController();
+    const { signal } = cleanup;
+
+    async function compress(item: Item) {
+      const bitmap = await createImageBitmap(item.file);
+      const limit = Number(width.value);
+      const scale = limit && bitmap.width > limit ? limit / bitmap.width : 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      const context = canvas.getContext('2d')!;
+      if (format.value === 'image/jpeg') {
+        // JPG has no transparency; without this it turns black.
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, format.value, Number(quality.value) / 100));
+      if (!blob) throw new Error('The browser could not encode this image');
+      if (item.url) URL.revokeObjectURL(item.url);
+      Object.assign(item, { blob, url: URL.createObjectURL(blob), width: canvas.width, height: canvas.height, failed: false });
+    }
+
+    // The browser may not support the chosen format (Safari has no WebP encoder) and returns PNG.
+    const fileName = (item: Item) =>
+      `${item.file.name.replace(/\.\w+$/, '')}.${extensions[item.blob!.type] ?? 'png'}`;
+
+    function save(item: Item) {
+      const link = document.createElement('a');
+      link.href = item.url!;
+      link.download = fileName(item);
+      link.click();
+    }
+
+    function renderItem(item: Item) {
+      const row = document.createElement('li');
+      row.className = 'ic-item';
+      const thumb = document.createElement(item.url ? 'img' : 'span');
+      if (thumb instanceof HTMLImageElement) { thumb.src = item.url!; thumb.alt = ''; }
+      const text = document.createElement('div');
+      const name = document.createElement('span');
+      name.className = 'ic-name';
+      name.textContent = item.file.name;
+      const sizes = document.createElement('span');
+      sizes.className = 'ic-sizes';
+      row.append(thumb, text);
+      text.append(name, sizes);
+      if (item.failed) sizes.textContent = 'This file could not be read as an image.';
+      else if (!item.blob) sizes.textContent = 'Compressing...';
+      else {
+        const change = Math.round((1 - item.blob.size / item.file.size) * 100);
+        const verdict = change > 0 ? `${change}% smaller` : 'not smaller, keep the original';
+        const fallback = item.blob.type === format.value ? '' : ' · saved as PNG, this browser cannot write the chosen format';
+        sizes.textContent = `${formatSize(item.file.size)} → ${formatSize(item.blob.size)} · ${verdict} · ${item.width}×${item.height}${fallback}`;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-secondary btn-sm';
+        button.textContent = 'Download';
+        button.setAttribute('aria-label', `Download ${fileName(item)}`);
+        button.addEventListener('click', () => save(item));
+        row.append(button);
+      }
+      return row;
+    }
+
+    function render() {
+      list.replaceChildren(...items.map(renderItem));
+      const done = items.filter((i) => i.blob && !i.failed);
+      downloadAll.hidden = done.length < 2;
+      clear.hidden = items.length === 0;
+      const before = done.reduce((sum, i) => sum + i.file.size, 0);
+      const after = done.reduce((sum, i) => sum + i.blob!.size, 0);
+      if (items.length === 0) summary.textContent = '';
+      else if (done.length + items.filter((i) => i.failed).length < items.length) summary.textContent = `Compressing ${items.length} image${items.length === 1 ? '' : 's'}...`;
+      else if (done.length) summary.textContent = `Total: ${formatSize(before)} → ${formatSize(after)}`;
+      else summary.textContent = '';
+    }
+
+    async function process(targets: Item[]) {
+      const current = ++run;
+      for (const item of targets) { item.blob = undefined; item.failed = false; }
+      render();
+      // One at a time: a decoded photo takes tens of megabytes.
+      for (const item of items) {
+        if (item.blob || item.failed) continue;
+        try {
+          await compress(item);
+        } catch {
+          item.failed = true;
+        }
+        if (current !== run) return;
+        render();
+      }
+    }
+
+    function add(incoming: Iterable<File>) {
+      const added = [...incoming].filter((f) => f.type.startsWith('image/')).map((file): Item => ({ file }));
+      if (added.length === 0) {
+        summary.textContent = 'Choose image files, for example JPG, PNG or WebP.';
+        return;
+      }
+      items = [...items, ...added];
+      void process(added);
+    }
+
+    files.addEventListener('change', () => { add(files.files ?? []); files.value = ''; });
+    [format, width, quality].forEach((el) => el.addEventListener('change', () => void process(items)));
+    quality.addEventListener('input', () => { $('ic-quality-value').textContent = quality.value; });
+    downloadAll.addEventListener('click', () => items.filter((i) => i.blob).forEach(save));
+    clear.addEventListener('click', () => {
+      run++;
+      items.forEach((i) => i.url && URL.revokeObjectURL(i.url));
+      items = [];
+      render();
+    });
+
+    for (const type of ['dragover', 'dragleave', 'drop'] as const) {
+      drop.addEventListener(type, (event) => {
+        event.preventDefault();
+        drop.classList.toggle('is-over', type === 'dragover');
+        if (type === 'drop') add(event.dataTransfer?.files ?? []);
+      });
+    }
+    document.addEventListener('paste', (event) => {
+      if (event.clipboardData?.files.length) add(event.clipboardData.files);
+    }, { signal });
+  }
+
+  document.addEventListener('astro:page-load', setupCompressor);
+</script>

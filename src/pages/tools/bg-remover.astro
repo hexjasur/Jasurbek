@@ -43,7 +43,7 @@ const jsonLd = {
   <div class="blog-intro"><PageDates published="2026-11-14" /></div>
 
   <section class="tools-box">
-    <h2 class="page-title">
+    <h1 class="page-title">
       <svg class="title-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
         <path d="M5 3v4"/>
@@ -52,7 +52,7 @@ const jsonLd = {
         <path d="M17 19h4"/>
       </svg>
       AI Background Remover
-    </h2>
+    </h1>
     <p class="page-lead">
       Upload an image and let AI automatically detect and strip the background in seconds. Download a crisp, transparent PNG cutout with zero watermark.
     </p>
@@ -67,7 +67,7 @@ const jsonLd = {
       data-removebg-key={SITE_CONFIG.tools.bgRemover.removeBgKey}
       data-poofbg-key={SITE_CONFIG.tools.bgRemover.poofBgKey}
     >
-      <input type="file" id="bgr-file-input" accept="image/png, image/jpeg, image/webp" class="sr-only" />
+      <input type="file" id="bgr-file-input" aria-label="Choose an image" tabindex="-1" accept="image/png, image/jpeg, image/webp" class="sr-only" />
       <div class="bgr-dropzone-content">
         <div class="bgr-dropzone-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="36" height="36">
@@ -93,7 +93,7 @@ const jsonLd = {
     <p id="bgr-error" class="error-text" role="alert" hidden></p>
 
     <p class="bgr-disclaimer-note">
-      <strong>Notice &amp; Disclaimer:</strong> Images are transmitted securely via HTTPS to external processing endpoints (remove.bg / poof.bg) strictly to isolate the background and are never stored or retained on our servers. You remain solely responsible for the images you upload and the rights associated with them. See our <a href={`${baseUrl}entry/privacy_policy#web-tools-disclaimer`}>Web Tools Disclaimer</a>.
+      <strong>Notice &amp; Disclaimer:</strong> Images are transmitted securely via HTTPS to external processing endpoints (remove.bg / poof.bg) strictly to isolate the background and are never stored or retained on our servers. You remain solely responsible for the images you upload and the rights associated with them. See our <a href={`${baseUrl}entry/privacy_policy/#web-tools-disclaimer`}>Web Tools Disclaimer</a>.
     </p>
 
     <!-- Side-by-Side Preview Container -->
@@ -136,7 +136,7 @@ const jsonLd = {
 
   <!-- SEO Content & FAQ Section -->
   <section class="tools-box">
-    <h3 class="mt-section-title">How It Works &amp; Frequently Asked Questions</h3>
+    <h2 class="mt-section-title">How It Works &amp; Frequently Asked Questions</h2>
     <div class="bgr-faq">
       <div class="bgr-faq-item">
         <h4>How does the AI background remover work?</h4>
@@ -188,7 +188,7 @@ const jsonLd = {
     padding: 2.5rem 1.5rem;
     text-align: center;
     background: var(--surface-2, #f6f8fa);
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     transition: border-color 0.2s, background 0.2s, transform 0.1s;
     margin-bottom: 1.5rem;
   }

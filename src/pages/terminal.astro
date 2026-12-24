@@ -16,7 +16,7 @@ const data = await buildTerminalData();
   headerTitle={SITE_CONFIG.domain}
 >
   <div class="back-link-wrap">
-    <a href={`${baseUrl}playground`} class="back-link">&larr; Back to playground</a>
+    <a href={`${baseUrl}playground/`} class="back-link">&larr; Back to playground</a>
   </div>
 
   <div class="blog-intro">
@@ -24,7 +24,7 @@ const data = await buildTerminalData();
   </div>
 
   <section class="tools-box">
-    <h2 class="page-title">Terminal</h2>
+    <h1 class="page-title">Terminal</h1>
     <p class="page-lead">
       Type <code>help</code> to see the commands. Results are returned as JSON, built from the same data as the rest of the site.
       Try <code>projects</code>, <code>projects numeric-methods</code> or <code>blog github</code>.
@@ -33,6 +33,6 @@ const data = await buildTerminalData();
   </section>
 
   <div class="page-footer-nav">
-    <a href={`${baseUrl}playground`} class="back-link">&larr; Back to playground</a>
+    <a href={`${baseUrl}playground/`} class="back-link">&larr; Back to playground</a>
   </div>
 </Layout>

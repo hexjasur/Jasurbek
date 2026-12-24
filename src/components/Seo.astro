@@ -14,10 +14,12 @@ interface Props {
   modifiedTime?: Date | string;
   tags?: string[];
   noindex?: boolean;
+  lang?: string;
 }
 
 const {
   title,
+  lang,
   description,
   canonicalUrl,
   image = SITE_CONFIG.defaultOgImage,
@@ -46,7 +48,7 @@ const robots = noindex
 <!-- Open Graph -->
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={SITE_CONFIG.title} />
-<meta property="og:locale" content={SITE_CONFIG.locale} />
+<meta property="og:locale" content={lang === 'uz' ? 'uz_UZ' : SITE_CONFIG.locale} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalUrl} />

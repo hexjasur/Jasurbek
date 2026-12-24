@@ -69,9 +69,10 @@ const canonicalUrl = new URL(canonicalPath, Astro.site);
 const routeKey = canonicalPath.slice(baseUrl.length).replace(/\/+$/, '');
 const knownOgRoutes = ['blog', 'projects', 'tools', 'playground'];
 const derivedImage =
-  routeKey === ''
-    ? SITE_CONFIG.defaultOgImage
-    : knownOgRoutes.includes(routeKey) || /^(blog|tools|playground)\/[^/]+$/.test(routeKey)
+  routeKey === 'terminal'
+    ? 'og/playground/terminal.png'
+    : knownOgRoutes.includes(routeKey) ||
+        (/^(blog|projects|tools|playground)\/[^/]+$/.test(routeKey) && routeKey !== 'blog/tags')
       ? `og/${routeKey}.png`
       : SITE_CONFIG.defaultOgImage;
 const ogImage = image ?? derivedImage;
@@ -134,27 +135,47 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     modifiedTime={modifiedTime}
     tags={tags}
     noindex={noindex}
+    lang={lang}
   />
   <script type="application/ld+json" set:html={jsonLd} />
   <meta name="google-site-verification" content="TMBKLG3n0XFX-qsZDiZj1IE8RP4azFETRj5TwL0WsYE" />
   <link rel="sitemap" type="application/xml" href={`${baseUrl}sitemap-index.xml`} />
   <link rel="alternate" type="application/rss+xml" title={`${SITE_CONFIG.author} — Tech Blog`} href={`${baseUrl}rss.xml`} />
   <link rel="icon" type="image/svg+xml" href={`${baseUrl}favicon.svg`} />
+  <link rel="apple-touch-icon" href={`${baseUrl}apple-touch-icon.png`} />
+  <link rel="manifest" href={`${baseUrl}site.webmanifest`} />
   <title>{title}</title>
-  <ClientRouter />
+  {/* Browsers without view transitions swap pages instantly instead of simulating an animation. */}
+  <ClientRouter fallback="swap" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="site-wrapper">
-    <img src={`${baseUrl}images/flora/floral-corner.webp`} alt="" aria-hidden="true" width="720" height="720" decoding="async" class="flora-decoration flora-decoration-corner" />
-    <img src={`${baseUrl}images/flora/floral-left.webp`} alt="" aria-hidden="true" width="480" height="720" loading="lazy" decoding="async" class="flora-decoration flora-decoration-left" />
-    <img src={`${baseUrl}images/flora/floral-bloom.webp`} alt="" aria-hidden="true" width="280" height="280" loading="lazy" decoding="async" class="flora-decoration flora-decoration-bloom" />
+    <img
+      src={`${baseUrl}images/flora/floral-corner-400.webp`}
+      srcset={`${baseUrl}images/flora/floral-corner-400.webp 400w, ${baseUrl}images/flora/floral-corner-720.webp 720w`}
+      sizes="(max-width: 600px) 240px, min(384px, 42vw)"
+      alt="" width="720" height="720" fetchpriority="low" decoding="async"
+      class="flora-decoration flora-decoration-corner"
+    />
+    <img
+      src={`${baseUrl}images/flora/floral-left-272.webp`}
+      srcset={`${baseUrl}images/flora/floral-left-272.webp 272w, ${baseUrl}images/flora/floral-left-480.webp 480w`}
+      sizes="min(272px, 34vw)"
+      alt="" width="480" height="720" loading="lazy" decoding="async"
+      class="flora-decoration flora-decoration-left"
+    />
+    <img
+      src={`${baseUrl}images/flora/floral-bloom-112.webp`}
+      srcset={`${baseUrl}images/flora/floral-bloom-112.webp 1x, ${baseUrl}images/flora/floral-bloom-224.webp 2x`}
+      alt="" width="280" height="280" loading="lazy" decoding="async"
+      class="flora-decoration flora-decoration-bloom"
+    />
     <Header activePage={activePage} headerTitle={headerTitle} />
     <main
       id="main-content"
       tabindex="-1"
       class="site-content"
-      transition:animate="fade"
       data-pagefind-body={searchable ? '' : undefined}
       data-pagefind-meta={searchable ? `title:${title.replace(` | ${SITE_CONFIG.author}`, '')}` : undefined}
     >
@@ -167,135 +188,26 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
 
   <SearchPalette />
 
-  <!-- Email BOM / Modal -->
-  <div id="email-modal" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 id="modal-title">Contact Jasurbek Haydarov</h3>
-        <button id="close-modal-btn" class="modal-close" aria-label="Close modal">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p class="modal-label">Direct Email Address:</p>
-        <div class="email-display-card">
-          <code id="email-text">{SITE_CONFIG.email}</code>
-        </div>
-        <div class="modal-actions">
-          <button id="copy-email-btn" class="btn">Copy Email</button>
-          <a id="mail-app-link" href={`mailto:${SITE_CONFIG.email}`} class="btn btn-secondary">Open Mail App</a>
-        </div>
-        <div id="copy-success-msg" class="copy-success" style="display: none;">
-          ✓ Email copied to clipboard!
-        </div>
-      </div>
+  <dialog id="email-modal" class="modal-box" aria-labelledby="modal-title" closedby="any">
+    <div class="modal-header">
+      <h2 id="modal-title">Contact {SITE_CONFIG.author}</h2>
+      <button type="button" class="modal-close" data-modal-close aria-label="Close">&times;</button>
     </div>
-  </div>
+    <div class="modal-body">
+      <p class="modal-label">Direct Email Address:</p>
+      <div class="email-display-card">
+        <code id="email-text">{SITE_CONFIG.email}</code>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-copy-email>Copy Email</button>
+        <a href={`mailto:${SITE_CONFIG.email}`} class="btn btn-secondary">Open Mail App</a>
+      </div>
+      <p class="copy-success" data-copy-status role="status"></p>
+    </div>
+  </dialog>
 
   <script>
-    import { copyText } from '../lib/clipboard';
-    function setupEmailModal() {
-      const modal = document.getElementById('email-modal');
-      if (!modal || modal.dataset.modalBound === 'true') return;
-      modal.dataset.modalBound = 'true';
-
-      const closeBtn = document.getElementById('close-modal-btn');
-      const copyBtn = document.getElementById('copy-email-btn');
-      const copySuccess = document.getElementById('copy-success-msg');
-      const emailTriggers = document.querySelectorAll('.email-trigger');
-
-      if (!modal) return;
-
-      let lastFocused: HTMLElement | null = null;
-
-      function getFocusable(): HTMLElement[] {
-        return Array.from(
-          modal!.querySelectorAll<HTMLElement>(
-            'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
-          ),
-        ).filter((el) => el.offsetParent !== null);
-      }
-
-      function openModal(e: Event) {
-        e.preventDefault();
-        lastFocused = document.activeElement as HTMLElement | null;
-        modal!.style.display = 'flex';
-        getFocusable()[0]?.focus();
-      }
-
-      function closeModal() {
-        modal!.style.display = 'none';
-        if (copySuccess) copySuccess.style.display = 'none';
-        lastFocused?.focus();
-      }
-
-      emailTriggers.forEach(el => el.addEventListener('click', openModal));
-      closeBtn?.addEventListener('click', closeModal);
-
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (modal!.style.display === 'none' || !modal!.style.display) return;
-        if (e.key === 'Escape') {
-          closeModal();
-          return;
-        }
-        if (e.key !== 'Tab') return;
-        const focusable = getFocusable();
-        if (focusable.length === 0) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      });
-
-      copyBtn?.addEventListener('click', () => {
-        copyText(document.getElementById('email-text')?.textContent?.trim() || '').then((ok) => {
-          if (!ok || !copySuccess) return;
-          copySuccess.style.display = 'block';
-          setTimeout(() => {
-            if (copySuccess) copySuccess.style.display = 'none';
-          }, 3000);
-        });
-      });
-    }
-
-    document.addEventListener('astro:page-load', setupEmailModal);
-
-    const THEME_COLORS: Record<string, string> = { light: '#d8cfc0', dark: '#0f1512' };
-
-    function setupThemeToggle() {
-      const button = document.getElementById('theme-toggle');
-      if (!button || button.dataset.themeBound === 'true') return;
-      button.dataset.themeBound = 'true';
-
-      const sync = () => {
-        const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-        button.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-        button.setAttribute('aria-pressed', String(theme === 'dark'));
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme]);
-      };
-
-      const applyTheme = (next: 'light' | 'dark') => {
-        document.documentElement.dataset.theme = next;
-        try { localStorage.setItem('theme', next); } catch {}
-        sync();
-      };
-
-      button.addEventListener('click', () => {
-        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        applyTheme(next);
-      });
-
-      sync();
-    }
-
-    document.addEventListener('astro:page-load', setupThemeToggle);
+    import '../scripts/site';
   </script>
 </body>
 </html>

@@ -7,7 +7,7 @@ import { render } from 'astro:content';
 import { SITE_CONFIG } from '../../config';
 import { absoluteUrl, BASE_URL as baseUrl } from '../../lib/url';
 import { blogPostingSchema } from '../../lib/schema';
-import { getSortedPosts, readingTime, formatDate, tagSlug } from '../../lib/blog';
+import { getSortedPosts, readingTime, formatDate, postLang, relatedPosts, tagSlug } from '../../lib/blog';
 
 export async function getStaticPaths() {
   const posts = await getSortedPosts();
@@ -18,11 +18,12 @@ export async function getStaticPaths() {
       // Posts are sorted newest first, so "older" is the next index.
       newer: index > 0 ? posts[index - 1] : undefined,
       older: index < posts.length - 1 ? posts[index + 1] : undefined,
+      related: relatedPosts(post, posts),
     },
   }));
 }
 
-const { post, newer, older } = Astro.props;
+const { post, newer, older, related } = Astro.props;
 const { Content, headings } = await render(post);
 
 const { pubDate, updatedDate } = post.data;
@@ -34,6 +35,8 @@ const updatedISO = showUpdated ? new Date(updatedDate).toISOString() : undefined
 const formattedUpdated = showUpdated ? formatDate(updatedDate) : undefined;
 const minutes = readingTime(post.body);
 
+const lang = postLang(post);
+
 const postSchema = blogPostingSchema({
   title: post.data.title,
   description: post.data.description,
@@ -42,7 +45,9 @@ const postSchema = blogPostingSchema({
   datePublished: pubDate,
   dateModified: updatedDate,
   tags: post.data.tags,
+  lang,
 });
+const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(absoluteUrl(`blog/${post.id}/`))}&text=${encodeURIComponent(post.data.title)}`;
 ---
 
 <Layout
@@ -55,16 +60,18 @@ const postSchema = blogPostingSchema({
   modifiedTime={updatedDate}
   tags={post.data.tags}
   schema={postSchema}
+  lang={lang}
 >
-  <div class="back-link-wrap">
-    <a href={`${baseUrl}blog`} class="back-link">&larr; Back to all blog entries</a>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="back-link-wrap" data-pagefind-ignore>
+    <a href={`${baseUrl}blog/`} class="back-link">&larr; Back to all blog entries</a>
   </div>
 
   <article>
     <h1 class="post-title">
       {post.data.title}
     </h1>
-    <div class="post-meta">
+    <div class="post-meta" data-pagefind-ignore>
       <div class="post-meta-line">
         <time datetime={new Date(pubDate).toISOString()}>Published on: {formattedDate}</time>
       </div>
@@ -79,10 +86,21 @@ const postSchema = blogPostingSchema({
     {post.data.tags && (
       <div class="post-tags">
         {post.data.tags.map((tag: string) => (
-          <a class="tag-badge" href={`${baseUrl}blog/tags/${tagSlug(tag)}`}>#{tag}</a>
+          <><a class="tag-badge" href={`${baseUrl}blog/tags/${tagSlug(tag)}/`}>#{tag}</a>{" "}</>
         ))}
       </div>
     )}
+
+    <div class="post-share" data-pagefind-ignore>
+      <button type="button" class="share-chip" data-copy-link>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+        <span role="status">Copy link</span>
+      </button>
+      <a class="share-chip" href={shareUrl} target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4z"/></svg>
+        <span>Share on Telegram</span>
+      </a>
+    </div>
 
     <Toc headings={headings} />
 
@@ -92,15 +110,15 @@ const postSchema = blogPostingSchema({
   </article>
 
   {(newer || older) && (
-    <nav class="post-nav" aria-label="More articles">
+    <nav class="post-nav" data-pagefind-ignore aria-label="More articles">
       {older ? (
-        <a class="post-nav-link" rel="prev" href={`${baseUrl}blog/${older.id}`}>
+        <a class="post-nav-link" rel="prev" href={`${baseUrl}blog/${older.id}/`}>
           <span class="post-nav-label">&larr; Older</span>
           <span class="post-nav-title">{older.data.title}</span>
         </a>
       ) : <span />}
       {newer ? (
-        <a class="post-nav-link post-nav-next" rel="next" href={`${baseUrl}blog/${newer.id}`}>
+        <a class="post-nav-link post-nav-next" rel="next" href={`${baseUrl}blog/${newer.id}/`}>
           <span class="post-nav-label">Newer &rarr;</span>
           <span class="post-nav-title">{newer.data.title}</span>
         </a>
@@ -108,10 +126,24 @@ const postSchema = blogPostingSchema({
     </nav>
   )}
 
+  {related.length > 0 && (
+    <section class="related" data-pagefind-ignore aria-labelledby="related-title">
+      <h2 id="related-title">Related articles</h2>
+      <ul>
+        {related.map((item) => (
+          <li>
+            <a href={`${baseUrl}blog/${item.id}/`} lang={postLang(item)}>{item.data.title}</a>
+            <span>{readingTime(item.body)} min read</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
   <Comments />
 
-  <div class="page-footer-nav">
-    <a href={`${baseUrl}blog`} class="back-link">&larr; Back to all blog entries</a>
+  <div class="page-footer-nav" data-pagefind-ignore>
+    <a href={`${baseUrl}blog/`} class="back-link">&larr; Back to all blog entries</a>
   </div>
   <CodeCopy />
 </Layout>

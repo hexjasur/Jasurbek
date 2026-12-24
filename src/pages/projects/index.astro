@@ -4,21 +4,13 @@ import { BASE_URL } from '../../lib/url';
 import Layout from '../../layouts/Layout.astro';
 import { SITE_CONFIG } from '../../config';
 import { projectsList } from '../../data/projects';
+import { cardImage, imageSize } from '../../lib/image';
 
 const baseUrl = BASE_URL;
 
-const projects = projectsList.map((p) => ({
-  ...p,
-  image: `${baseUrl}${p.image}`,
-}));
-
-const imageSizes: Record<string, [number, number]> = {
-  'yolnoma-brand.webp': [1200, 675],
-  'numeric-methods-main.webp': [1200, 600],
-  'agents-md-readme.webp': [817, 696],
-  'izgara-admin-dashboard.jpg': [1919, 856],
-};
-const sizeOf = (src: string) => imageSizes[src.split('/').pop() ?? ''] ?? [1200, 675];
+const projects = await Promise.all(
+  projectsList.map(async (p) => ({ ...p, picture: cardImage(p.image), size: await imageSize(p.image) })),
+);
 ---
 
 <Layout
@@ -29,10 +21,10 @@ const sizeOf = (src: string) => imageSizes[src.split('/').pop() ?? ''] ?? [1200,
 >
   <!-- Minimalist Header matching Tools page -->
   <div class="blog-intro">
-    <h2 class="page-title">
+    <h1 class="page-title">
       Featured Projects & Software | {SITE_CONFIG.domain}
-    </h2>
-    <PageDates published="2026-11-01" updated="2026-11-15" />
+    </h1>
+    <PageDates published="2026-11-01" updated="2026-12-24" />
     <div class="blog-meta-date">Total: {projects.length} Projects</div>
 
     <p class="blog-desc">
@@ -40,20 +32,23 @@ const sizeOf = (src: string) => imageSizes[src.split('/').pop() ?? ''] ?? [1200,
     </p>
   </div>
 
-  <h3 class="blog-entries-title section-gap">Selected Work</h3>
+  <h2 class="blog-entries-title section-gap">Selected Work</h2>
 
   <!-- Clean, Balanced Project Cards -->
   <div class="projects-list">
     {projects.map((project, index) => (
       <article class="project-entry-card">
         <div class="project-card-image-wrap">
-          <a href={`${baseUrl}projects/${project.slug}`} class="project-image-link" tabindex="-1" aria-hidden="true">
+          <a href={`${baseUrl}projects/${project.slug}/`} class="project-image-link" tabindex="-1" aria-hidden="true">
             <img
-              src={project.image}
+              src={project.picture.src}
+              srcset={project.picture.srcset}
+              sizes={`(max-width: 768px) calc(100vw - 4rem), ${Math.max(360, Math.round((225 * project.size.width) / project.size.height))}px`}
               alt={project.imageAlt}
-              width={sizeOf(project.image)[0]}
-              height={sizeOf(project.image)[1]}
+              width={project.size.width}
+              height={project.size.height}
               loading={index === 0 ? 'eager' : 'lazy'}
+              fetchpriority={index === 0 ? 'high' : undefined}
               decoding="async"
               class="project-img"
             />
@@ -70,11 +65,11 @@ const sizeOf = (src: string) => imageSizes[src.split('/').pop() ?? ''] ?? [1200,
             <span class="project-num">0{index + 1}.</span>
           </div>
 
-          <h4 class="project-title">
-            <a href={`${baseUrl}projects/${project.slug}`} class="project-title-link">
+          <h3 class="project-title">
+            <a href={`${baseUrl}projects/${project.slug}/`} class="project-title-link">
               {project.title}
             </a>
-          </h4>
+          </h3>
 
           <p class="project-tagline">{project.tagline}</p>
 
@@ -87,7 +82,7 @@ const sizeOf = (src: string) => imageSizes[src.split('/').pop() ?? ''] ?? [1200,
           </div>
 
           <div class="project-actions">
-            <a href={`${baseUrl}projects/${project.slug}`} class="btn btn-primary">
+            <a href={`${baseUrl}projects/${project.slug}/`} class="btn btn-primary">
               <span>View Details</span>
               <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
             </a>
@@ -106,7 +101,7 @@ const sizeOf = (src: string) => imageSizes[src.split('/').pop() ?? ''] ?? [1200,
             )}
 
             {project.slug === 'agents-md' && (
-              <a href={`${baseUrl}blog/agents-md-ai-project-guides`} class="btn btn-ghost" title="Installation & Usage Guide">
+              <a href={`${baseUrl}blog/agents-md-ai-project-guides/`} class="btn btn-ghost" title="Installation & Usage Guide">
                 <span>Guide 📖</span>
               </a>
             )}

@@ -116,7 +116,7 @@ The application is built with React and TypeScript on the frontend, using Vite f
 
 Distributed as the npm package \`@hexjasur/agents-md\`, the CLI allows developers to run \`npx -y @hexjasur/agents-md\` in any project directory to install customized \`AGENTS.md\` guidelines alongside specialized Agent Skills for React, TypeScript, Tauri, and CI/CD workflows without overwriting customized project files.
 
-For a comprehensive walkthrough on installation, skill options, and update workflows, read the [AGENTS.md Installation & Usage Guide](/blog/agents-md-ai-project-guides).`,
+For a comprehensive walkthrough on installation, skill options, and update workflows, read the [AGENTS.md Installation & Usage Guide](/blog/agents-md-ai-project-guides/).`,
     details: [
       'Published and actively installable via npm: npx -y @hexjasur/agents-md',
       'Interactive CLI to scaffold AGENTS.md instructions and curated Agent Skills',
@@ -171,11 +171,11 @@ The platform was built and shipped by a dedicated three-person engineering team:
     hasDownloads: false,
     year: 'Mar 30, 2025 – May 10, 2025',
     status: 'Completed',
-    image: 'images/projects/izgara/izgara-admin-dashboard.jpg',
+    image: 'images/projects/izgara/izgara-admin-dashboard.webp',
     imageAlt: 'Izgara Cafe administrative dashboard preview',
     screenshots: [
-      { src: 'images/projects/izgara/izgara-admin-login.png', alt: 'Izgara Cafe secure admin login interface' },
-      { src: 'images/projects/izgara/izgara-admin-prouducts.jpg', alt: 'Izgara Cafe product and catalog management table' },
+      { src: 'images/projects/izgara/izgara-admin-login.webp', alt: 'Izgara Cafe secure admin login interface' },
+      { src: 'images/projects/izgara/izgara-admin-products.webp', alt: 'Izgara Cafe product and catalog management table' },
     ],
   },
 ];
