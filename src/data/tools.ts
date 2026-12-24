@@ -9,6 +9,13 @@ export interface ToolEntry {
 /** Single source of truth for the tools list (index page, OG images, sitemap-friendly metadata). */
 export const toolsList: ToolEntry[] = [
   {
+    id: 'image-compressor',
+    num: 14,
+    title: 'Image Compressor & WebP Converter',
+    description: 'Compress, resize and convert JPG, PNG and WebP images, several at a time. The files stay in your browser and are not uploaded.',
+    slug: 'image-compressor',
+  },
+  {
     id: 'krossvord-generator',
     num: 13,
     title: 'Krossvord generator',

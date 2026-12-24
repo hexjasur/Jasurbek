@@ -60,6 +60,7 @@ export interface BlogPostingInput {
   datePublished: Date | string;
   dateModified?: Date | string;
   tags?: string[];
+  lang: string;
 }
 
 export function blogPostingSchema(post: BlogPostingInput): SchemaNode {
@@ -75,7 +76,7 @@ export function blogPostingSchema(post: BlogPostingInput): SchemaNode {
     datePublished: published,
     dateModified: post.dateModified ? new Date(post.dateModified).toISOString() : published,
     keywords: (post.tags ?? []).join(', '),
-    inLanguage: SITE_CONFIG.language,
+    inLanguage: post.lang,
     author: { '@id': personId() },
     publisher: { '@id': personId() },
     isPartOf: { '@id': websiteId() },

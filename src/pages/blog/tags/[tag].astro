@@ -23,17 +23,17 @@ const { label, posts } = Astro.props;
   headerTitle={SITE_CONFIG.domain}
 >
   <div class="back-link-wrap">
-    <a href={`${baseUrl}blog/tags`} class="back-link">&larr; All tags</a>
+    <a href={`${baseUrl}blog/tags/`} class="back-link">&larr; All tags</a>
   </div>
 
-  <h2 class="page-title">Tagged #{label}</h2>
+  <h1 class="page-title">Tagged #{label}</h1>
   <p class="page-lead">{posts.length} {posts.length === 1 ? 'article' : 'articles'}</p>
 
   <div class="blog-grid">
     {posts.map((post) => (
       <article class="blog-card">
         <div class="blog-card-header">
-          <a href={`${baseUrl}blog/${post.id}`}>{post.data.title}</a>
+          <a href={`${baseUrl}blog/${post.id}/`}>{post.data.title}</a>
         </div>
         <p class="card-desc">{post.data.description}</p>
       </article>

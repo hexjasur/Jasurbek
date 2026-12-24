@@ -111,13 +111,13 @@ const changelogEntries = [
   title="Changelog — Numeric Methods | Jasurbek Haydarov"
   description="Full release history, commit milestones, and changelog updates for the Numeric Methods computational mathematics platform."
 >
-  <main class="changelog-page">
+  <div class="changelog-page">
     <!-- Header / Breadcrumbs -->
     <header class="page-header">
       <nav class="breadcrumb-nav" aria-label="Breadcrumb">
-        <a href={`${baseUrl}projects`} class="breadcrumb-link">Projects</a>
+        <a href={`${baseUrl}projects/`} class="breadcrumb-link">Projects</a>
         <span class="breadcrumb-sep">/</span>
-        <a href={`${baseUrl}projects/numeric-methods`} class="breadcrumb-link">Numeric Methods</a>
+        <a href={`${baseUrl}projects/numeric-methods/`} class="breadcrumb-link">Numeric Methods</a>
         <span class="breadcrumb-sep">/</span>
         <span class="breadcrumb-current">Changelog</span>
       </nav>
@@ -258,9 +258,9 @@ const changelogEntries = [
                         </span>
                         <div class="flex flex-wrap gap-2">
                           {item.assets.map((asset) => (
-                            <span class="inline-flex items-center gap-1.5 text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-[#151c18] border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300">
+                            <span class="inline-flex flex-wrap items-center gap-1.5 max-w-full text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-[#151c18] border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300">
                               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                              <span>{asset.name}</span>
+                              <span class="min-w-0 break-all">{asset.name}</span>
                               <span class="text-zinc-400">({asset.size})</span>
                             </span>
                           ))}
@@ -275,7 +275,7 @@ const changelogEntries = [
         </div>
       </div>
     </section>
-  </main>
+  </div>
 </Layout>
 
 <style>

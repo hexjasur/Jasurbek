@@ -2,7 +2,7 @@
 import { BASE_URL } from '../lib/url';
 ---
 
-<dialog id="search-dialog" class="search-dialog" aria-label="Search the site" data-base={BASE_URL}>
+<dialog id="search-dialog" class="search-dialog" aria-label="Search and commands" data-base={BASE_URL}>
   <form method="dialog" class="search-dialog-inner" onsubmit="return false">
     <div class="search-dialog-bar">
       <svg class="search-dialog-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -13,7 +13,7 @@ import { BASE_URL } from '../lib/url';
         id="search-dialog-input"
         class="search-dialog-input"
         type="search"
-        placeholder="Search articles, projects and tools..."
+        placeholder="Search, or jump to a page..."
         autocomplete="off"
         spellcheck="false"
         aria-label="Search query"
@@ -21,12 +21,18 @@ import { BASE_URL } from '../lib/url';
       />
       <button type="button" class="search-dialog-close" data-search-close aria-label="Close search">Esc</button>
     </div>
-    <ul id="search-dialog-results" class="search-dialog-results" aria-live="polite"></ul>
-    <p class="search-dialog-hint" id="search-dialog-hint">Runs entirely in your browser. Tip: press <kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere.</p>
+    <ul id="search-dialog-results" class="search-dialog-results"></ul>
+    <div class="search-dialog-hint">
+      <span id="search-dialog-hint" role="status"></span>
+      <span class="search-dialog-keys"><kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Enter</kbd> open · <kbd>Ctrl</kbd> <kbd>K</kbd> toggle</span>
+    </div>
   </form>
 </dialog>
 
 <script>
+  import type { Command } from '../pages/commands.json';
+  import { openEmailDialog, toggleTheme } from '../scripts/site';
+
   type PagefindResult = { url: string; meta: { title?: string }; excerpt: string };
   type PagefindApi = {
     options: (opts: Record<string, unknown>) => Promise<void>;
@@ -36,6 +42,9 @@ import { BASE_URL } from '../lib/url';
   let pagefind: PagefindApi | null = null;
   let loadFailed = false;
   let timer: number | undefined;
+  let commands: Command[] | null = null;
+  // Grows with every query, so a slow answer cannot replace the results of a newer one.
+  let latest = 0;
 
   const getDialog = () => document.getElementById('search-dialog') as HTMLDialogElement | null;
   const getInput = () => document.getElementById('search-dialog-input') as HTMLInputElement | null;
@@ -73,51 +82,99 @@ import { BASE_URL } from '../lib/url';
     if (hint) hint.textContent = text;
   }
 
-  async function runSearch(query: string) {
-    const dialog = getDialog();
-    const list = getList();
-    if (!dialog || !list) return;
-    const base = dialog.dataset.base ?? '/';
+  async function loadCommands(base: string): Promise<Command[]> {
+    if (commands) return commands;
+    try {
+      commands = (await (await fetch(`${base}commands.json`)).json()) as Command[];
+    } catch {
+      return [];
+    }
+    return commands;
+  }
 
+  /** Every typed word has to appear; titles that start with the query come first. */
+  function matchCommands(all: Command[], query: string): Command[] {
+    const q = query.trim().toLowerCase();
+    if (!q) return all.filter((c) => c.pinned);
+    const words = q.split(/\s+/);
+    const rank = (c: Command) => {
+      const title = c.title.toLowerCase();
+      return title.startsWith(q) ? 0 : title.includes(q) ? 1 : 2;
+    };
+    return all
+      .filter((c) => {
+        const text = `${c.title} ${c.group} ${c.keywords ?? ''}`.toLowerCase();
+        return words.every((w) => text.includes(w));
+      })
+      .sort((a, b) => rank(a) - rank(b))
+      .slice(0, 6);
+  }
+
+  function resultRow(title: string, { href, group, action, excerpt }: { href?: string; group: string; action?: string; excerpt?: string }) {
+    const li = document.createElement('li');
+    const row = document.createElement(href ? 'a' : 'button');
+    row.className = 'search-result';
+    if (row instanceof HTMLAnchorElement) {
+      row.href = href!;
+      if (new URL(href!, location.href).origin !== location.origin) {
+        row.target = '_blank';
+        row.rel = 'noopener noreferrer';
+      }
+    } else {
+      row.type = 'button';
+      row.dataset.action = action;
+    }
+    const name = document.createElement('span');
+    name.className = 'search-result-title';
+    name.textContent = title;
+    const kind = document.createElement('span');
+    kind.className = 'search-result-kind';
+    kind.textContent = group;
+    row.append(name, kind);
+    if (excerpt) {
+      const text = document.createElement('span');
+      text.className = 'search-result-excerpt';
+      // Pagefind excerpts only contain escaped text plus <mark> tags.
+      text.innerHTML = excerpt;
+      row.append(text);
+    }
+    li.append(row);
+    return li;
+  }
+
+  async function runSearch(query: string) {
+    const base = getDialog()?.dataset.base ?? '/';
+    const list = getList();
+    if (!list) return;
+    const run = ++latest;
+
+    const matches = matchCommands(await loadCommands(base), query);
+    if (run !== latest) return;
+    const rows = matches.map((c) => resultRow(c.title, c));
     if (!query.trim()) {
-      list.replaceChildren();
-      setHint('Runs entirely in your browser. Tip: press / or Ctrl+K anywhere.');
+      list.replaceChildren(...rows);
+      setHint('Search runs in your browser');
       return;
     }
 
     const api = await loadPagefind(base);
-    if (!api) {
-      list.replaceChildren();
-      setHint('Search index not found. It is generated during the production build (bun run build), so it is not available in dev mode.');
-      return;
-    }
+    const found = api ? await api.search(query) : { results: [] };
+    const items = await Promise.all(found.results.slice(0, 8).map((r) => r.data()));
+    if (run !== latest) return;
 
-    const search = await api.search(query);
-    const items = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
-    list.replaceChildren();
-
-    if (items.length === 0) {
-      setHint(`No results for "${query}".`);
-      return;
-    }
-    setHint(`${items.length} result${items.length === 1 ? '' : 's'}`);
-
+    const listed = new Set(matches.map((c) => c.href));
     for (const item of items) {
-      const li = document.createElement('li');
-      const a = document.createElement('a');
-      a.href = withBase(item.url, base);
-      a.className = 'search-result';
-      const title = document.createElement('span');
-      title.className = 'search-result-title';
-      title.textContent = item.meta.title ?? item.url;
-      const excerpt = document.createElement('span');
-      excerpt.className = 'search-result-excerpt';
-      // Pagefind excerpts only contain escaped text plus <mark> tags.
-      excerpt.innerHTML = item.excerpt;
-      a.append(title, excerpt);
-      li.append(a);
-      list.append(li);
+      const href = withBase(item.url, base);
+      if (listed.has(href)) continue;
+      const section = /\/(blog|projects|tools|playground)\/(?!tags\/)[^/]/.exec(href)?.[1];
+      const group = { blog: 'Article', projects: 'Project', tools: 'Tool', playground: 'Playground' }[section ?? ''] ?? 'Page';
+      rows.push(resultRow(item.meta.title ?? item.url, { href, group, excerpt: item.excerpt }));
     }
+    list.replaceChildren(...rows);
+    list.scrollTop = 0;
+
+    if (!api) setHint('Articles are searchable after bun run build');
+    else setHint(rows.length ? `${rows.length} result${rows.length === 1 ? '' : 's'}` : `No results for "${query}"`);
   }
 
   function openSearch() {
@@ -127,6 +184,7 @@ import { BASE_URL } from '../lib/url';
     dialog.showModal();
     input?.focus();
     input?.select();
+    void runSearch(input?.value ?? '');
     // Warm up the index so the first keystroke feels instant.
     void loadPagefind(dialog.dataset.base ?? '/');
   }
@@ -150,14 +208,17 @@ import { BASE_URL } from '../lib/url';
       e.preventDefault();
       openSearch();
     } else if (dialog?.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-      const links = [...document.querySelectorAll<HTMLAnchorElement>('#search-dialog-results a')];
+      const links = [...document.querySelectorAll<HTMLElement>('.search-result')];
       if (links.length === 0) return;
       e.preventDefault();
       const input = getInput();
-      const current = links.indexOf(document.activeElement as HTMLAnchorElement);
+      const current = links.indexOf(document.activeElement as HTMLElement);
       const step = e.key === 'ArrowDown' ? 1 : -1;
       const next = current === -1 ? (step === 1 ? 0 : links.length - 1) : current + step;
       (next < 0 || next >= links.length ? input : links[next])?.focus();
+    } else if (dialog?.open && e.key === 'Enter' && e.target === getInput()) {
+      e.preventDefault();
+      document.querySelector<HTMLElement>('.search-result')?.click();
     }
   });
 
@@ -170,6 +231,9 @@ import { BASE_URL } from '../lib/url';
       closeSearch();
     } else if (target.closest('.search-result')) {
       closeSearch();
+      const action = target.closest<HTMLElement>('.search-result')!.dataset.action;
+      if (action === 'theme') toggleTheme();
+      if (action === 'email') openEmailDialog();
     }
   });
 

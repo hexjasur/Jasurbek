@@ -8,7 +8,8 @@ const WORDS_PER_MINUTE = 220;
 export async function getSortedPosts(): Promise<Post[]> {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
   return posts.sort(
-    (a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime(),
+    // The id breaks ties: posts of the same day must not swap places between builds.
+    (a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime() || a.id.localeCompare(b.id),
   );
 }
 
@@ -51,4 +52,30 @@ export async function getTagMap(): Promise<Map<string, { label: string; posts: P
     }
   }
   return map;
+}
+
+export type PostLang = 'en' | 'uz';
+
+/**
+ * Language of a post, taken from its most common function words, so authors do not have to
+ * declare it. Drives `<html lang>` (screen readers, search index) and the blog language filter.
+ */
+export function postLang(post: Post): PostLang {
+  const prose = (post.body ?? '').replace(/```[\s\S]*?```/g, ' ').toLowerCase();
+  const count = (pattern: RegExp) => prose.match(pattern)?.length ?? 0;
+  const uz = count(/(?<![\p{L}'])(va|bu|bilan|uçun|uchun|bir|ham|yoki|kerak|emas)(?![\p{L}'])/gu);
+  const en = count(/(?<![\p{L}'])(the|and|of|to|is|with|for|that|you|not)(?![\p{L}'])/gu);
+  return uz > en ? 'uz' : 'en';
+}
+
+/** Up to `limit` posts that share the most tags with `post`; newest first among equals. */
+export function relatedPosts(post: Post, all: Post[], limit = 3): Post[] {
+  const tags = new Set((post.data.tags ?? []).map(tagSlug));
+  return all
+    .filter((other) => other.id !== post.id)
+    .map((other) => ({ other, shared: (other.data.tags ?? []).filter((t) => tags.has(tagSlug(t))).length }))
+    .filter(({ shared }) => shared > 0)
+    .sort((a, b) => b.shared - a.shared)
+    .slice(0, limit)
+    .map(({ other }) => other);
 }

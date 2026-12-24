@@ -2,12 +2,18 @@
 import PageDates from '../../components/PageDates.astro';
 import PostsHeatmap from '../../components/PostsHeatmap.astro';
 import Layout from '../../layouts/Layout.astro';
-import { getSortedPosts, formatDate, readingTime } from '../../lib/blog';
+import { getSortedPosts, formatDate, postLang, readingTime } from '../../lib/blog';
 import { BASE_URL as baseUrl } from '../../lib/url';
 import { SITE_CONFIG } from '../../config';
 
 const sortedPosts = await getSortedPosts();
 const totalPosts = sortedPosts.length;
+const PAGE_SIZE = 10;
+const languages = [
+  { value: '', label: 'All' },
+  { value: 'en', label: 'English' },
+  { value: 'uz', label: "Özbekça" },
+];
 ---
 
 <Layout 
@@ -18,10 +24,10 @@ const totalPosts = sortedPosts.length;
 >
   <!-- Minimalist Header matching Tools page -->
   <div class="blog-intro">
-    <h2 class="page-title">
+    <h1 class="page-title">
       Technical Articles & Notes | {SITE_CONFIG.domain}
-    </h2>
-    <PageDates published="2026-11-01" updated="2026-12-19" />
+    </h1>
+    <PageDates published="2026-11-01" updated="2026-12-24" />
     <div class="blog-meta-date">Total: {totalPosts} Published Posts</div>
 
     <p class="blog-desc">
@@ -37,33 +43,44 @@ const totalPosts = sortedPosts.length;
         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
       </svg>
       <input
-        type="text"
+        type="search"
         id="site-search-input"
+        aria-label="Filter articles"
         class="search-input"
         placeholder="Filter by title, tag, or topic..."
         autocomplete="off"
         spellcheck="false"
       />
     </div>
+    <div class="lang-filter" role="group" aria-label="Article language">
+      {languages.map(({ value, label }) => (
+        <button type="button" data-lang-filter={value} aria-pressed={value === '' ? 'true' : 'false'} lang={value || undefined}>{label}</button>
+      ))}
+    </div>
     <div class="tags-quick-link">
       <span class="toolbar-label">Topics:</span>
-      <a href={`${baseUrl}blog/tags`} class="tags-link">Browse all tags →</a>
+      <a href={`${baseUrl}blog/tags/`} class="tags-link">Browse all tags →</a>
     </div>
   </div>
 
   <!-- Section Title -->
+  {/* Without scripts there is no pager, so show every article. */}
+  <noscript><style is:inline>.blog-grid .blog-card[hidden] {"{"} display: flex !important; {"}"}</style></noscript>
+
   <div class="blog-section-header">
-    <h3 class="blog-entries-title">
+    <h2 class="blog-entries-title">
       <span>Published Articles</span>
       <span class="entries-counter" id="entries-count">({totalPosts})</span>
-    </h3>
+    </h2>
   </div>
 
   <!-- 2-Column Creative Card Grid -->
   <div class="blog-grid" id="blog-grid">
     {sortedPosts.map((post, index) => (
       <article 
-        class="blog-card" 
+        class="blog-card"
+        hidden={index >= PAGE_SIZE}
+        data-lang={postLang(post)}
         data-title={post.data.title.toLowerCase()} 
         data-desc={post.data.description?.toLowerCase() || ''}
         data-tags={post.data.tags?.join(' ').toLowerCase() || ''}
@@ -76,23 +93,23 @@ const totalPosts = sortedPosts.length;
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
               <span>{formatDate(post.data.pubDate)}</span>
             </time>
-            {post.data.updatedDate && new Date(post.data.updatedDate).toISOString().slice(0, 10) !== new Date(post.data.pubDate).toISOString().slice(0, 10) && (
-              <time datetime={new Date(post.data.updatedDate).toISOString()} class="card-date card-updated">
-                <span>Updated on: {formatDate(post.data.updatedDate)}</span>
-              </time>
-            )}
             <span class="meta-dot">•</span>
             <span class="card-read-time">{readingTime(post.body)} min read</span>
+            {post.data.updatedDate && new Date(post.data.updatedDate).toISOString().slice(0, 10) !== new Date(post.data.pubDate).toISOString().slice(0, 10) && (
+              <time datetime={new Date(post.data.updatedDate).toISOString()} class="card-date card-updated">
+                <span>Updated {formatDate(post.data.updatedDate)}</span>
+              </time>
+            )}
           </div>
         </div>
 
         <!-- Title & Description -->
         <div class="card-body">
-          <h4 class="card-title">
-            <a href={`${baseUrl}blog/${post.id}/`} class="card-title-link">
+          <h3 class="card-title">
+            <a lang={postLang(post)} href={`${baseUrl}blog/${post.id}/`} class="card-title-link">
               {post.data.title}
             </a>
-          </h4>
+          </h3>
           {post.data.description && (
             <p class="card-desc">
               {post.data.description}
@@ -178,6 +195,28 @@ const totalPosts = sortedPosts.length;
     border-color: var(--flora-orange, #b86752);
     box-shadow: 3px 3px 0 var(--flora-orange, #b86752);
   }
+
+  .lang-filter {
+    display: inline-flex;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .lang-filter button {
+    padding: 0.4rem 0.75rem;
+    border: 0;
+    background: var(--surface);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .lang-filter button + button { border-left: 1px solid var(--line-soft); }
+  .lang-filter button:hover { background: var(--surface-3); }
+  .lang-filter button[aria-pressed='true'] { background: var(--btn-bg); color: #fff; }
+  .lang-filter button:focus-visible { outline-offset: -3px; }
 
   .tags-quick-link {
     display: flex;
@@ -293,7 +332,10 @@ const totalPosts = sortedPosts.length;
   .card-time-group {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    white-space: nowrap;
+    gap: 0 0.45rem;
     font-size: 0.75rem;
     font-family: var(--font-mono, monospace);
     color: var(--text-faint, #888);
@@ -457,6 +499,8 @@ const totalPosts = sortedPosts.length;
     .search-box {
       max-width: 100%;
     }
+
+    .lang-filter { align-self: flex-start; }
   }
 </style>
 
@@ -472,25 +516,21 @@ const totalPosts = sortedPosts.length;
     if (!searchInput || !grid || !noResults || !pager) return;
 
     const cards = Array.from(grid.querySelectorAll<HTMLElement>('.blog-card'));
+    const langButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-lang-filter]')];
     const params = new URLSearchParams(location.search);
 
     let query = params.get('q') ?? '';
     let page = Math.max(1, parseInt(params.get('page') ?? '1', 10) || 1);
+    let lang = params.get('lang') ?? '';
     searchInput.value = query;
 
-    // Merge state into the current query string so `year` (set by the heatmap) is kept.
-    function writeUrl() {
-      const p = new URLSearchParams(location.search);
-      query ? p.set('q', query) : p.delete('q');
-      page > 1 ? p.set('page', String(page)) : p.delete('page');
-      const qs = p.toString();
-      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
-    }
-
+    // Merges into the current query string, so `year` (set by the heatmap) is kept.
     function pageHref(target: number) {
       const p = new URLSearchParams(location.search);
-      query ? p.set('q', query) : p.delete('q');
-      target > 1 ? p.set('page', String(target)) : p.delete('page');
+      const set = (key: string, value: string) => (value ? p.set(key, value) : p.delete(key));
+      set('q', query);
+      set('lang', lang);
+      set('page', target > 1 ? String(target) : '');
       const qs = p.toString();
       return qs ? `?${qs}` : location.pathname;
     }
@@ -521,6 +561,7 @@ const totalPosts = sortedPosts.length;
     function render() {
       const q = query.toLowerCase().trim();
       const matched = cards.filter((card) => {
+        if (lang && card.dataset.lang !== lang) return false;
         if (!q) return true;
         return (
           (card.dataset.title ?? '').includes(q) ||
@@ -541,7 +582,8 @@ const totalPosts = sortedPosts.length;
       noResults!.hidden = matched.length > 0;
       if (counter) counter.textContent = `(${matched.length})`;
       renderPager(totalPages);
-      writeUrl();
+      langButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.langFilter === lang)));
+      history.replaceState(history.state, '', pageHref(page));
     }
 
     searchInput.addEventListener('input', () => {
@@ -550,13 +592,19 @@ const totalPosts = sortedPosts.length;
       render();
     });
 
+    langButtons.forEach((button) => button.addEventListener('click', () => {
+      lang = button.dataset.langFilter ?? '';
+      page = 1;
+      render();
+    }));
+
     pager.addEventListener('click', (event) => {
       const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a.pager-link');
       if (!link || link.getAttribute('aria-disabled') === 'true') return;
       event.preventDefault();
       page = Number(link.dataset.page);
       render();
-      grid!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      grid!.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     });
 
     render();

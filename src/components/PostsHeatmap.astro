@@ -21,7 +21,7 @@ const minYear = dates.length
   ? Math.min(...dates.map((d) => d.getUTCFullYear()))
   : currentYear;
 
-type Cell = { row: number; col: number; count: number; label: string; off: boolean };
+type Cell = { count: number; label: string; off: boolean };
 type MonthBlock = { name: string; cols: number; cells: Cell[] };
 type Panel = { id: string; name: string; months: MonthBlock[]; total: number };
 
@@ -45,13 +45,10 @@ function buildPanel(id: string, name: string, start: number, end: number): Panel
       const off = t > today;
       const count = off ? 0 : (counts.get(key) ?? 0);
       total += count;
-      const idx = d - 1;
-      const col = Math.floor(idx / 7);
-      const row = idx % 7;
       const label = off
         ? `${key}: upcoming`
         : `${key}: ${count} post${count === 1 ? '' : 's'} / edit${count === 1 ? '' : 's'}`;
-      cells.push({ row, col, count, label, off });
+      cells.push({ count, label, off });
     }
     months.push({
       name: MONTHS[m],
@@ -114,18 +111,16 @@ for (let year = currentYear; year >= minYear; year--) {
       hidden={p.id !== 'last'}
     >
       <div class="heatmap-scroll">
-        <div class="heatmap-months">
+        <div class="heatmap-months" role="img" aria-label={`${p.total} posts and edits in ${p.id === 'last' ? 'the last 12 months' : p.name}`}>
           {p.months.map((mb) => (
             <div class="month-block">
               <span class="month-label">{mb.name}</span>
               <div class="month-grid" style={`--mcols: ${mb.cols};`}>
                 {mb.cells.map((c) => (
-                  <span
+                  <i
                     class:list={['day-cell', c.off && 'is-off']}
-                    data-level={c.count === 0 ? '0' : c.count === 1 ? '1' : c.count === 2 ? '2' : c.count === 3 ? '3' : '4'}
-                    style={`grid-column: ${c.col + 1}; grid-row: ${c.row + 1};`}
+                    data-level={c.count ? Math.min(c.count, 4) : undefined}
                     data-tip={c.label}
-                    aria-label={c.label}
                   />
                 ))}
               </div>
@@ -199,7 +194,7 @@ for (let year = currentYear; year >= minYear; year--) {
     color: var(--text-strong, #1c2621);
     border: 1px solid var(--border-color, #2e2e2e);
     border-radius: 4px;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
 
   .year-btn[aria-pressed='true'] {
@@ -238,6 +233,7 @@ for (let year = currentYear; year >= minYear; year--) {
     display: grid;
     grid-template-columns: repeat(var(--mcols), 10px);
     grid-template-rows: repeat(7, 10px);
+    grid-auto-flow: column;
     gap: 2px;
   }
 
@@ -367,7 +363,7 @@ for (let year = currentYear; year >= minYear; year--) {
       if (key === defaultKey) p.delete('year');
       else p.set('year', key);
       const qs = p.toString();
-      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+      history.replaceState(history.state, '', qs ? `?${qs}` : location.pathname);
     };
 
     select(selected);

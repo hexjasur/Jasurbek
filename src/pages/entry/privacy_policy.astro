@@ -14,7 +14,7 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
   headerTitle={SITE_CONFIG.domain}
 >
   <div class="blog-intro">
-    <h2 class="page-title">{pageTitle}</h2>
+    <h1 class="page-title">{pageTitle}</h1>
     <PageDates published="2026-11-07" updated="2026-11-26" />
 
     <p class="blog-desc">
@@ -24,14 +24,14 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
 
   <article class="prose max-w-none privacy-content">
     <section>
-      <h3>1. Basic Policy on Personal Information</h3>
+      <h2>1. Basic Policy on Personal Information</h2>
       <p>
         At <strong>{SITE_CONFIG.domain}</strong>, we recognize the paramount importance of personal information privacy and believe that the web should respect user autonomy. We strictly adhere to applicable data protection regulations and ensure that your browsing experience is transparent, safe, and respectful of your confidentiality.
       </p>
     </section>
 
     <section>
-      <h3>2. Acquisition & Processing of Information</h3>
+      <h2>2. Acquisition & Processing of Information</h2>
       <p>
         As a static website hosted via GitHub Pages, minimal technical server access logs (such as public IP addresses, browser types, referral URLs, and access timestamps) may be generated at the infrastructure level purely for:
       </p>
@@ -45,9 +45,9 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
     </section>
 
     <section>
-      <h3>3. Web Tools & Client-Side Processing (Zero-Server Architecture)</h3>
+      <h2>3. Web Tools & Client-Side Processing (Zero-Server Architecture)</h2>
       <p>
-        A core foundation of our <a href={`${baseUrl}tools`}>Web Tools</a> and <a href={`${baseUrl}playground`}>Interactive Playground</a> is <strong>client-side execution</strong>:
+        A core foundation of our <a href={`${baseUrl}tools/`}>Web Tools</a> and <a href={`${baseUrl}playground/`}>Interactive Playground</a> is <strong>client-side execution</strong>:
       </p>
       <ul>
         <li>
@@ -57,7 +57,7 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
           <strong>No Server Transmission:</strong> The text, tokens, source codes, formulas, or inputs you enter into the tools are <em>not</em> uploaded, transmitted, or logged to our servers or any third-party infrastructure.
         </li>
         <li>
-          <strong>Exception — PageSpeed Checker:</strong> The <a href={`${baseUrl}tools/pagespeed-checker`}>Website Speed &amp; Performance Checker</a> does not analyze the URL on our site. When you submit a URL, it opens Google's PageSpeed Insights (pagespeed.web.dev) in a new tab with that URL, and the request is handled by Google under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a>.
+          <strong>Exception — PageSpeed Checker:</strong> The <a href={`${baseUrl}tools/pagespeed-checker/`}>Website Speed &amp; Performance Checker</a> does not analyze the URL on our site. When you submit a URL, it opens Google's PageSpeed Insights (pagespeed.web.dev) in a new tab with that URL, and the request is handled by Google under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a>.
         </li>
         <li>
           <strong>Zero Persistent Cloud Storage:</strong> When you refresh or close the tab, temporary memory structures are automatically cleared by your web browser.
@@ -66,7 +66,7 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
     </section>
 
     <section>
-      <h3>4. Cookies & Client-Side Storage</h3>
+      <h2>4. Cookies & Client-Side Storage</h2>
       <p>
         We do not utilize marketing, advertising, cross-site profiling, or behavioral tracking cookies.
       </p>
@@ -89,7 +89,7 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
     </section>
 
     <section>
-      <h3>5. On-Site Search Privacy</h3>
+      <h2>5. On-Site Search Privacy</h2>
       <p>
         Our search functionality is powered by <strong>Pagefind</strong>, a static search library designed for zero-backend privacy.
       </p>
@@ -100,7 +100,7 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
     </section>
 
     <section id="web-tools-disclaimer">
-      <h3>6. Web Tools Disclaimer</h3>
+      <h2>6. Web Tools Disclaimer</h2>
 
       <p>
         The tools, calculators, converters, generators, and interactive demos on this website are provided <strong>&ldquo;as is&rdquo;</strong> and <strong>&ldquo;as available&rdquo;</strong> for informational, educational, and workflow-assistance purposes. By using any tool on this site you accept the terms described in this section in full.
@@ -161,7 +161,7 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
 
       <h4 id="disclaimer-third-party">6.5 Third-Party Services</h4>
       <p>
-        Some tools &mdash; such as the <a href={`${baseUrl}tools/bg-remover`}>AI Background Remover</a> and the <a href={`${baseUrl}tools/pagespeed-checker`}>PageSpeed Checker</a> &mdash; send data to external APIs in order to function. In those cases:
+        Some tools &mdash; such as the <a href={`${baseUrl}tools/bg-remover/`}>AI Background Remover</a> and the <a href={`${baseUrl}tools/pagespeed-checker/`}>PageSpeed Checker</a> &mdash; send data to external APIs in order to function. In those cases:
       </p>
       <ul>
         <li>Your uploaded images or submitted URLs are transmitted to the respective third-party provider (remove.bg, poof.bg, or Google PageSpeed Insights).</li>
@@ -189,9 +189,9 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
     </section>
 
     <section>
-      <h3>7. Direct Inquiries & Contact Information</h3>
+      <h2>7. Direct Inquiries & Contact Information</h2>
       <p>
-        When you contact us directly via our <a href={`${baseUrl}contact`}>contact form</a>, email, Telegram, or GitHub:
+        When you contact us directly via our <a href={`${baseUrl}contact/`}>contact form</a>, email, Telegram, or GitHub:
       </p>
       <ul>
         <li>The contact form is processed by <strong>Formspree</strong> (formspree.io), a third-party form service that forwards your message to us. Your email address and message are sent to Formspree; Formspree's own privacy terms apply to that transfer. If spam protection is enabled, the form also uses <strong>Cloudflare Turnstile</strong>, which is governed by Cloudflare's privacy policy.</li>
@@ -202,7 +202,7 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
     </section>
 
     <section>
-      <h3>8. Revisions to this Policy</h3>
+      <h2>8. Revisions to this Policy</h2>
       <p>
         We may update this Privacy Policy periodically to reflect new tools, changes in technical implementations, or relevant legal standards. The "Last Updated" date at the top will indicate when the most recent amendments were made.
       </p>
@@ -225,7 +225,7 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
     margin-bottom: 2rem;
   }
 
-  .privacy-content h3 {
+  .privacy-content h2 {
     margin-top: 1.75rem;
     margin-bottom: 0.6rem;
     font-size: 1.25rem;

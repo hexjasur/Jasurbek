@@ -7,34 +7,34 @@ import { BASE_URL as baseUrl } from '../../lib/url';
 
 <Layout 
   title={`Tools & Utilities | ${SITE_CONFIG.author}`} 
-  description="Free browser-based developer & student utilities: HEMIS kredit-modul hisoblagich, color contrast checker, CSS clamp() generator, Base64 and URL encoder, UUID generator, JSON to TypeScript, minifier and Uzbek alphabet converter."
+  description="Free browser-based developer & student utilities: image compressor, HEMIS kredit-modul hisoblagich, color contrast checker, CSS clamp() generator, Base64 and URL encoder, UUID generator, JSON to TypeScript, minifier and Uzbek alphabet converter."
   activePage="tools"
   headerTitle={SITE_CONFIG.domain}
 >
   <div class="blog-intro">
-    <h2 class="page-title">
+    <h1 class="page-title">
       Tools & Utilities | {SITE_CONFIG.domain}
-    </h2>
+    </h1>
     <div class="blog-meta-date">First Published: 2026-11-01</div>
-    <div class="blog-meta-date">Last Updated: 2026-12-02</div>
+    <div class="blog-meta-date">Last Updated: 2026-12-24</div>
 
     <p class="blog-desc">
       A collection of client-side utilities designed for speed, privacy, and zero latency. Most operations are processed entirely inside your browser — no inputs, tokens, or personal calculations are ever transmitted to any server. A small number of tools connect to external APIs to deliver their functionality; those cases are clearly noted on each tool's page.
     </p>
     <p class="tools-disclaimer-note">
       <strong>Disclaimer:</strong> These tools are provided "as is" without warranties. Use at your own risk and always verify results independently. By using these tools you accept the{' '}
-      <a href="/entry/privacy_policy#web-tools-disclaimer">Web Tools Disclaimer</a>.
+      <a href="/entry/privacy_policy/#web-tools-disclaimer">Web Tools Disclaimer</a>.
     </p>
   </div>
 
-  <h3 class="blog-entries-title section-gap">All Tools</h3>
+  <h2 class="blog-entries-title section-gap">All Tools</h2>
 
   <div class="blog-grid">
     {toolsList.map((tool) => (
       <article class="blog-card">
         <div class="blog-card-header">
           <span class="blog-card-num">{tool.num}.</span>
-          <a href={`${baseUrl}tools/${tool.slug}`}>{tool.title}</a>
+          <a href={`${baseUrl}tools/${tool.slug}/`}>{tool.title}</a>
         </div>
         <p class="card-desc">
           {tool.description}

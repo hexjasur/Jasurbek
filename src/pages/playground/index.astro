@@ -13,7 +13,7 @@ import { BASE_URL as baseUrl } from '../../lib/url';
   headerTitle={SITE_CONFIG.domain}
 >
   <div class="blog-intro">
-    <h2 class="page-title">Playground | {SITE_CONFIG.domain}</h2>
+    <h1 class="page-title">Playground | {SITE_CONFIG.domain}</h1>
     <PageDates published="2026-11-02" updated="2026-11-17" />
 
     <p class="blog-desc">
@@ -22,14 +22,14 @@ import { BASE_URL as baseUrl } from '../../lib/url';
     </p>
   </div>
 
-  <h3 class="blog-entries-title section-gap">Experiments</h3>
+  <h2 class="blog-entries-title section-gap">Experiments</h2>
 
   <div class="blog-grid">
     {[...playgroundList].sort((a, b) => b.num - a.num).map((demo) => (
       <article class="blog-card">
         <div class="blog-card-header">
           <span class="blog-card-num">{demo.num}.</span>
-          <a href={demo.href ? `${baseUrl}${demo.href}` : `${baseUrl}playground/${demo.slug}`}>{demo.title}</a>
+          <a href={demo.href ? `${baseUrl}${demo.href}/` : `${baseUrl}playground/${demo.slug}/`}>{demo.title}</a>
         </div>
         <p class="card-desc">{demo.description}</p>
       </article>

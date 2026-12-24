@@ -17,7 +17,7 @@ import { SITE_CONFIG } from '../../config';
   <div class="blog-intro"><PageDates published="2026-11-01" updated="2026-11-22" /></div>
 
   <section class="tools-box">
-    <h2 class="page-title">
+    <h1 class="page-title">
       <svg class="title-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="7.5" cy="15.5" r="5.5"></circle>
         <path d="m21 2-9.6 9.6"></path>
@@ -25,7 +25,7 @@ import { SITE_CONFIG } from '../../config';
         <path d="m18.5 4.5 3 3"></path>
       </svg>
       Cryptographic UUID &amp; NanoID Generator
-    </h2>
+    </h1>
     <p class="page-lead">
       Generate cryptographically secure version 4 UUIDs or URL-friendly NanoIDs in your browser using the native Web Crypto API (<code>crypto.randomUUID()</code> and <code>crypto.getRandomValues()</code>).
     </p>
@@ -133,26 +133,26 @@ import { SITE_CONFIG } from '../../config';
     <!-- Security & Architecture Information Card -->
     <div class="uuid-specs-grid">
       <div class="uuid-spec-card">
-        <h3 class="uuid-spec-title">
+        <h2 class="uuid-spec-title">
           <svg class="spec-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
           </svg>
           122 Bits of Cryptographic Entropy
-        </h3>
+        </h2>
         <p class="uuid-spec-desc">
           Version 4 UUIDs provide $2^{122}$ possible values. Generating a billion UUIDs every second for 100 years results in a collision probability lower than one in a billion.
         </p>
       </div>
 
       <div class="uuid-spec-card">
-        <h3 class="uuid-spec-title">
+        <h2 class="uuid-spec-title">
           <svg class="spec-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
             <path d="m9 12 2 2 4-4"></path>
           </svg>
           Kernel-Backed WebCrypto CSPRNG
-        </h3>
+        </h2>
         <p class="uuid-spec-desc">
           IDs are sampled directly from your operating system's kernel entropy pool (via <code>crypto.randomUUID()</code>). Everything runs offline in your browser; zero telemetry or network traffic.
         </p>
@@ -191,9 +191,13 @@ import { SITE_CONFIG } from '../../config';
 
   .uuid-controls-row .control-group {
     display: flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     align-items: center;
     gap: 0.5rem;
   }
+
+  .uuid-controls-row .tools-select { max-width: 100%; }
 
   .uuid-output-wrapper {
     margin-top: 1.15rem;

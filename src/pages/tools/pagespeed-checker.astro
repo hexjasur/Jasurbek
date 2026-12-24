@@ -14,7 +14,7 @@ import CustomSelect from '../../components/CustomSelect.astro';
   <BackLink />
 
   <section class="tools-box">
-    <h2 class="page-title">
+    <h1 class="page-title">
       <svg
         class="title-svg"
         aria-hidden="true"
@@ -30,7 +30,7 @@ import CustomSelect from '../../components/CustomSelect.astro';
         <path d="M16.2 7.8 18 6"></path>
       </svg>
       Website Speed & Performance Checker
-    </h2>
+    </h1>
     <p class="page-lead">
       Paste a website URL below and hit Analyze — you'll be taken straight to
       its
@@ -41,6 +41,7 @@ import CustomSelect from '../../components/CustomSelect.astro';
     <div class="tools-row ps-input-row">
       <div class="ps-input-wrap">
         <input
+          aria-label="Website URL"
           type="text"
           id="ps-url"
           class="tools-select ps-url-input"
