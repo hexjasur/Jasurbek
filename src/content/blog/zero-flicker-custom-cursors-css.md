@@ -2,7 +2,7 @@
 title: "Zero-Flicker Custom Cursors in CSS: High Contrast, Inline SVGs, and Calibrated Hotspots"
 description: "How to build sharp, zero-flicker custom cursors in modern CSS using inline Base64 SVGs, calibrated click hotspots, and dual-layer high contrast."
 pubDate: 2026-11-22
-updatedDate: 2026-11-22
+updatedDate: 2026-12-24
 tags: ["css", "web-development", "svg", "ui-ux", "frontend"]
 ---
 
@@ -286,7 +286,7 @@ Test how the Flora custom cursors behave over warm paper, light cards, and dark 
     <p style="font-size: 0.85rem; margin-bottom: 1rem; color: #525c50;">Notice how the slim 14px pointer leaves titles readable without covering letters.</p>
     <div style="display: flex; flex-direction: column; gap: 0.75rem;">
       <button type="button" style="padding: 0.5rem 0.85rem; background: #aa5a46; color: #ffffff; border: 1.5px solid #31473b; border-radius: 6px; font-weight: 600; font-size: 0.85rem; text-align: center; box-shadow: 2px 2px 0 #31473b;">Terracotta Action Button</button>
-      <input type="text" placeholder="Type here to test I-beam..." style="padding: 0.5rem 0.75rem; border: 1.5px solid #31473b; border-radius: 6px; font-size: 0.85rem; background: #ffffff; color: #2f4038;" />
+      <input type="text" aria-label="I-beam cursor test" placeholder="Type here to test I-beam..." style="padding: 0.5rem 0.75rem; border: 1.5px solid #31473b; border-radius: 6px; font-size: 0.85rem; background: #ffffff; color: #2f4038;" />
       <button type="button" disabled style="padding: 0.5rem 0.85rem; background: #e6dfd1; color: #8a9688; border: 1.5px solid #a8b4aa; border-radius: 6px; font-size: 0.85rem;">Disabled Control (not-allowed)</button>
     </div>
   </div>
@@ -297,7 +297,7 @@ Test how the Flora custom cursors behave over warm paper, light cards, and dark 
     <p style="font-size: 0.85rem; margin-bottom: 1rem; color: #a8b4aa;">The 1.4px warm cream halo guarantees high visibility against dark backgrounds.</p>
     <div style="display: flex; flex-direction: column; gap: 0.75rem;">
       <button type="button" style="padding: 0.5rem 0.85rem; background: #e5937e; color: #17201b; border: 1.5px solid #52705f; border-radius: 6px; font-weight: 700; font-size: 0.85rem; text-align: center;">Dark Action Button</button>
-      <input type="text" placeholder="Dark input test..." style="padding: 0.5rem 0.75rem; border: 1.5px solid #52705f; border-radius: 6px; font-size: 0.85rem; background: #1c2621; color: #e7ece2;" />
+      <input type="text" aria-label="Cursor test on a dark background" placeholder="Dark input test..." style="padding: 0.5rem 0.75rem; border: 1.5px solid #52705f; border-radius: 6px; font-size: 0.85rem; background: #1c2621; color: #e7ece2;" />
       <button type="button" disabled style="padding: 0.5rem 0.85rem; background: #27342e; color: #778d80; border: 1.5px solid #3a4a41; border-radius: 6px; font-size: 0.85rem;">Disabled Action (not-allowed)</button>
     </div>
   </div>
