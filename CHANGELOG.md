@@ -4,6 +4,7 @@
 
 ### Added
 
+- Projects: three-buta, a procedural bush library for Three.js, and Forest, a browser 3D game.
 - `Ctrl` + `K` palette: jump to any page, tool or project, switch the theme or open the email dialog, next to article search.
 - Home page: section counters, selected projects and the latest articles.
 - Articles: reading progress bar, contents list beside the text on wide screens, related articles, copy link and Telegram buttons.
