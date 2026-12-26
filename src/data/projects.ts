@@ -71,6 +71,88 @@ The project covers root-finding (bisection, Newton's method), interpolation, num
     ],
   },
   {
+    slug: 'three-buta',
+    title: 'three-buta',
+    eyebrow: 'Open-source npm library',
+    tagline: 'Procedural 3D bushes. Real leaves and wind. Built for Three.js.',
+    description: 'A procedural bush generator for Three.js, published on npm. Every leaf is real 3D geometry that moves in the wind, parts around players and objects, and can flower, carry berries or turn autumn orange.',
+    longDescription: `three-buta is an open-source JavaScript library that grows 3D bushes in code. It needs no models or image files: branches, leaves, flowers, berries, and the bark and leaf textures are all generated at runtime. Buta is the Uzbek word for bush.
+
+A bush sways in the wind on the GPU, grows out of the ground, and springs back after something moves through it. \`BushField\` draws hundreds of bushes with instancing and levels of detail, and the same seed always produces the same shape.
+
+Install it from [npm](https://www.npmjs.com/package/three-buta) or try the presets in the live demo.`,
+    details: [
+      'Install with npm install three-buta three; Three.js r180+ is the only peer dependency',
+      'Five presets: green, bloom, berry, autumn and dark',
+      'GPU wind, growth animation and leaves that react to touch',
+      '`BushField` instancing with levels of detail for large scenes',
+      'About 13 KB gzipped, with TypeScript definitions included',
+      'MIT licensed; releases are published to npm from GitHub Actions',
+    ],
+    tags: ['Three.js', 'JavaScript', 'WebGL', 'GLSL', 'Procedural', 'npm', 'Open Source'],
+    caseStudy: {
+      problem: 'Bushes in web 3D scenes are often flat picture cards or downloaded models: they fall apart in close-ups, stay still when a player walks through them, and every variation is another file.',
+      solution: 'three-buta generates each bush in code from a preset and a seed, with folded leaf geometry, wind, contact reactions, and a separate instanced field for drawing many bushes.',
+      contribution: 'I wrote the library, its TypeScript definitions, the demo site and the release pipeline. The idea of growing plants from sections and recursive branches was inspired by ez-tree; the code is written independently.',
+      decisions: 'I draw textures in code so there is nothing to download, and offer four detail levels of the same shape, from about 440k triangles down to 1.5k, so distant bushes stay cheap.',
+      outcome: 'The library is published on npm with a live demo, and it grows the 190 bushes in my Forest project.',
+    },
+    featured: true,
+    hasDownloads: false,
+    year: 'Dec 25, 2026 – Present',
+    status: 'Active',
+    website: 'https://hexjasur.github.io/three-buta/',
+    repository: 'https://github.com/hexjasur/three-buta',
+    image: 'images/projects/three-buta/three-buta-bush.webp',
+    imageAlt: 'A procedural 3D bush with red berries made with three-buta',
+    screenshots: [
+      { src: 'images/projects/three-buta/three-buta-overview.webp', alt: 'three-buta title card with a berry bush and the npm install command' },
+      { src: 'images/projects/three-buta/three-buta-presets.webp', alt: 'The green, bloom, berry, autumn and dark bush presets' },
+    ],
+  },
+  {
+    slug: 'forest-threejs',
+    title: 'Forest (Three.js)',
+    eyebrow: 'Browser 3D game',
+    tagline: 'A wooded island. Dense meadow and real physics. Playable in the browser.',
+    description: 'A small third-person forest game built with Three.js. Walk through a dense meadow, sit by the campfire, kick the ball, stack crates, swim and look for twelve mushrooms, on desktop or touch screens.',
+    longDescription: `Forest is a third-person game that runs entirely in the browser. You play a hooded ranger on a wooded island with about 225,000 grass tufts, 230 trees and 190 bushes that react to the player and to thrown objects.
+
+Rapier drives the physics, so balls can be thrown, crates stacked and barrels rolled into the sea. Weather and time of day can be changed, from a clear morning to a storm or falling snow.
+
+The bushes come from my own library, [three-buta](/projects/three-buta/).`,
+    details: [
+      'Walk, run, jump, sneak, swim and sit, in first or third person',
+      'About 225,000 grass tufts that sway in gusts and bend away from the player',
+      '230 ez-tree trees and 190 three-buta bushes with three levels of detail',
+      'Rapier physics for balls, crates and floating barrels',
+      'Clear, cloudy, rain, storm, fog and snow weather with a day and night cycle',
+      'Mini map, big map, compass and a twelve-mushroom hunt',
+      'Quality presets and dynamic resolution; desktop and touch controls',
+      'Sound generated with the Web Audio API, without audio files',
+    ],
+    tags: ['Three.js', 'JavaScript', 'WebGL', 'Rapier', 'Web Audio', 'Vite', 'Open Source'],
+    caseStudy: {
+      problem: 'A lush outdoor scene is expensive to render in a browser: grass, hundreds of trees, water and weather all compete for the same frame time.',
+      solution: 'Forest combines instancing, three levels of detail for trees and bushes, quality presets and dynamic resolution, with a separate module for each area of the world.',
+      contribution: 'I built the game around Three.js, with the player and its code-driven animation, the world, weather, physics and interface. Trees and meadow style build on ez-tree, and seated characters are Quaternius models.',
+      decisions: 'Character animation is computed every frame instead of using clips, and all sound is synthesized with Web Audio, so there are no animation or audio files to load.',
+      outcome: 'The game is playable online, and it put three-buta to work in a full scene with many bushes.',
+    },
+    featured: true,
+    hasDownloads: false,
+    year: 'Dec 13, 2026 – Present',
+    status: 'Active',
+    website: 'https://hexjasur.github.io/forest-threejs/',
+    repository: 'https://github.com/hexjasur/forest-threejs',
+    image: 'images/projects/forest/forest-scene.webp',
+    imageAlt: 'The ranger approaching the campfire camp in Forest',
+    screenshots: [
+      { src: 'images/projects/forest/forest-title.webp', alt: 'Forest title screen' },
+      { src: 'images/projects/forest/forest-running.webp', alt: 'The ranger running past the camp' },
+    ],
+  },
+  {
     slug: 'yolnoma-app',
     title: 'Yolnoma-App',
     eyebrow: 'Desktop application',

@@ -16,6 +16,8 @@ const jobs = [
   ['flora/floral-left.webp', [272, 480], 62],
   ['flora/floral-bloom.webp', [112, 224], 62],
   ['projects/nm/numeric-methods-main.webp', [400, 800], 80],
+  ['projects/three-buta/three-buta-bush.webp', [400, 800], 82],
+  ['projects/forest/forest-scene.webp', [400, 800], 78],
   ['projects/yolnoma-app/yolnoma-brand.webp', [400, 800], 78],
   ['projects/agents-md/agents-md-readme.webp', [400, 800], 80],
   ['projects/izgara/izgara-admin-dashboard.webp', [400, 800], 80],
