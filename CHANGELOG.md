@@ -20,6 +20,10 @@
 - The email window is a native dialog.
 - Internal links end with a slash, which saves a redirect on every page load.
 
+### Removed
+
+- AI Background Remover and its remove.bg and poof.bg API keys. The privacy policy and web tools disclaimer are updated to match.
+
 ### Fixed
 
 - The custom cursor turned into the system arrow, and clicks were ignored, for about 0.8 seconds after every page change.

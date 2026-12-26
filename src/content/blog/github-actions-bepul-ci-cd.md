@@ -2,7 +2,7 @@
 title: "GitHub Actions bilan bepul CI/CD: portfoliödan production'gaça"
 description: "Portfolio saytining ci.yml va deploy.yml workflow'larini qator-qator tuşuntiraman: tekşiriş, build va GitHub Pages'ga avtomatik deploy."
 pubDate: 2026-11-12
-updatedDate: 2026-11-15
+updatedDate: 2026-12-26
 tags: ["github-actions", "ci-cd", "github-pages", "astro", "devops"]
 ---
 
@@ -167,9 +167,6 @@ jobs:
 
       - name: Build static site with Astro
         run: bun run build
-        env:
-          PUBLIC_REMOVE_BG_KEY: ${{ secrets.PUBLIC_REMOVE_BG_KEY }}
-          PUBLIC_POOF_BG_KEY: ${{ secrets.PUBLIC_POOF_BG_KEY }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -177,9 +174,9 @@ jobs:
           path: ./dist
 ```
 
-Birinçi beş qadam CI bilan bir xil. Farqi oxirida: `env` ikkita kalitni build vaqtida beradi. Kalitlar GitHub Secrets'da turadi, kodda emas.
+Birinçi beş qadam CI bilan bir xil. Farqi oxirida: tayyor `dist/` papkasi artefakt sifatida yuklanadi.
 
-Eslatma: `PUBLIC_` prefiksli qiymatlar Astro tomonidan sayt kodiga qöşiladi, ya'ni brauzerda körinadi. Bu yerga maxfiy server kalitini qöymang.
+Eslatma: build'ga `env` orqali qiymat bersangiz, `PUBLIC_` prefiksli qiymatlar Astro tomonidan sayt kodiga qöşiladi, ya'ni brauzerda körinadi. Qiymat GitHub Secrets'da tursa ham şunday. Bu yerga maxfiy API kalitini qöymang.
 
 `upload-pages-artifact` `dist/` papkasini deploy job uçun artefaktga yiğadi. Build natijasi şu yerda saqlanadi, keyingi job uni oladi.
 

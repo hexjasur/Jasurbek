@@ -15,7 +15,7 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
 >
   <div class="blog-intro">
     <h1 class="page-title">{pageTitle}</h1>
-    <PageDates published="2026-11-07" updated="2026-11-26" />
+    <PageDates published="2026-11-07" updated="2026-12-26" />
 
     <p class="blog-desc">
       This Privacy Policy and Web Tools Disclaimer outlines how personal information, web utilities, and technical data are handled across {SITE_CONFIG.domain}. We operate on a privacy-first principle: no third-party trackers, no unnecessary data acquisition, and completely local execution for interactive tools.
@@ -51,10 +51,10 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
       </p>
       <ul>
         <li>
-          <strong>Local Execution:</strong> Calculations, encoders/decoders (Base64, URL encoding), UUID and NanoID generation, CSS clamp math, color contrast checks, code and JSON minification or beautification, JSON to TypeScript conversion, HEMIS credit module computations, and text conversions (such as the Uzbek reformed alphabet converter) run within your local browser engine via client-side JavaScript / Web APIs.
+          <strong>Local Execution:</strong> Calculations, encoders/decoders (Base64, URL encoding), UUID and NanoID generation, CSS clamp math, color contrast checks, code and JSON minification or beautification, image compression and conversion, JSON to TypeScript conversion, HEMIS credit module computations, and text conversions (such as the Uzbek reformed alphabet converter) run within your local browser engine via client-side JavaScript / Web APIs.
         </li>
         <li>
-          <strong>No Server Transmission:</strong> The text, tokens, source codes, formulas, or inputs you enter into the tools are <em>not</em> uploaded, transmitted, or logged to our servers or any third-party infrastructure.
+          <strong>No Server Transmission:</strong> The text, tokens, source codes, formulas, images, or other inputs you enter into the tools are <em>not</em> uploaded, transmitted, or logged to our servers or any third-party infrastructure.
         </li>
         <li>
           <strong>Exception — PageSpeed Checker:</strong> The <a href={`${baseUrl}tools/pagespeed-checker/`}>Website Speed &amp; Performance Checker</a> does not analyze the URL on our site. When you submit a URL, it opens Google's PageSpeed Insights (pagespeed.web.dev) in a new tab with that URL, and the request is handled by Google under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a>.
@@ -121,7 +121,7 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
 
       <h4 id="disclaimer-general">6.1 General Terms</h4>
       <p>
-        All web tools on {SITE_CONFIG.domain} &mdash; including but not limited to converters, formatters, validators, calculators, generators, minifiers, alphabet tools, and AI-powered utilities &mdash; are offered without warranties of any kind, express or implied. We make no guarantees regarding accuracy, completeness, reliability, or suitability for any particular purpose of the results they produce.
+        All web tools on {SITE_CONFIG.domain} &mdash; including but not limited to converters, formatters, validators, calculators, generators, minifiers, image tools, and alphabet tools &mdash; are offered without warranties of any kind, express or implied. We make no guarantees regarding accuracy, completeness, reliability, or suitability for any particular purpose of the results they produce.
       </p>
       <p>
         These tools are personal projects maintained on a best-effort basis. We are under no obligation to fix bugs, add features, provide updates, or offer any form of technical support.
@@ -134,7 +134,7 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
       <ul>
         <li>Data loss, corruption, or unintended disclosure.</li>
         <li>Incorrect computation results used in academic, financial, or production contexts.</li>
-        <li>Service interruptions, API quota exhaustion, or third-party outages (such as background-removal APIs).</li>
+        <li>Service interruptions or third-party outages (such as Google PageSpeed Insights being unavailable).</li>
         <li>Browser incompatibilities, crashes, or performance degradation on lower-specification devices.</li>
         <li>Any other direct or indirect losses arising from reliance on tool output.</li>
       </ul>
@@ -144,7 +144,7 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
 
       <h4 id="disclaimer-service">6.3 Service Conditions</h4>
       <p>
-        We reserve the right to modify, restrict, or discontinue any tool at any time without prior notice. This includes changing processing limits, removing features, or taking tools offline temporarily or permanently. Tools that rely on external APIs (such as the AI Background Remover) are further subject to the availability, quota limits, and terms of those third-party services.
+        We reserve the right to modify, restrict, or discontinue any tool at any time without prior notice. This includes changing processing limits, removing features, or taking tools offline temporarily or permanently. A tool that opens an external service (such as the PageSpeed Checker) is further subject to the availability, limits, and terms of that service.
       </p>
       <p>
         Client-side tools (those with no network calls) run entirely in your browser and are not affected by server-side downtime. However, they depend on your browser version, available device memory, and local hardware capabilities.
@@ -155,26 +155,25 @@ const pageTitle = `Privacy Policy | ${SITE_CONFIG.domain}`;
       <ul>
         <li>Ensuring the content you upload or input (images, text, code) does not violate copyright, privacy rights, or applicable law.</li>
         <li>Verifying that tool output is correct and appropriate before using it in any consequential context.</li>
-        <li>Complying with the terms of any third-party APIs or services that a tool connects to on your behalf.</li>
+        <li>Complying with the terms of any third-party service that a tool opens for you.</li>
         <li>Keeping your browser and operating system reasonably up to date to maintain compatibility.</li>
       </ul>
 
       <h4 id="disclaimer-third-party">6.5 Third-Party Services</h4>
       <p>
-        Some tools &mdash; such as the <a href={`${baseUrl}tools/bg-remover/`}>AI Background Remover</a> and the <a href={`${baseUrl}tools/pagespeed-checker/`}>PageSpeed Checker</a> &mdash; send data to external APIs in order to function. In those cases:
+        The <a href={`${baseUrl}tools/pagespeed-checker/`}>PageSpeed Checker</a> is the only tool that passes your input to an external service. When you use it:
       </p>
       <ul>
-        <li>Your uploaded images or submitted URLs are transmitted to the respective third-party provider (remove.bg, poof.bg, or Google PageSpeed Insights).</li>
-        <li>Those providers&rsquo; own privacy policies and terms of service govern how they handle your data.</li>
-        <li>We do not store, log, or retain any files or URLs you send through these tools on our side.</li>
-        <li>API quotas are finite; if a service limit is reached the tool will display an informative error message.</li>
-        <li><strong>Non-Affiliation &amp; Content Exemption:</strong> {SITE_CONFIG.author} and {SITE_CONFIG.domain} are independent and not affiliated with these external providers. We do not inspect, endorse, or assume any ownership or control over user-uploaded content. You retain full responsibility for ensuring you hold all necessary copyrights, privacy permissions, and licenses for any image or data submitted. Under no circumstances shall {SITE_CONFIG.author} or {SITE_CONFIG.domain} be held liable for copyright infringement, privacy violations, data loss, or damages resulting from user submissions or third-party processing actions.</li>
+        <li>The URL you submit is opened in Google PageSpeed Insights in a new tab.</li>
+        <li>Google&rsquo;s own privacy policy and terms of service govern how it handles that URL.</li>
+        <li>We do not store, log, or retain the URLs you submit on our side.</li>
+        <li><strong>Non-Affiliation &amp; Content Exemption:</strong> {SITE_CONFIG.author} and {SITE_CONFIG.domain} are independent and not affiliated with Google. We do not inspect, endorse, or assume any ownership or control over the content you process with the tools. You retain full responsibility for ensuring you hold all necessary copyrights, privacy permissions, and licenses for any image or data you use. Under no circumstances shall {SITE_CONFIG.author} or {SITE_CONFIG.domain} be held liable for copyright infringement, privacy violations, data loss, or damages resulting from user submissions or third-party processing actions.</li>
       </ul>
 
       <h4 id="disclaimer-guidelines">6.6 Usage Guidelines</h4>
       <ul>
         <li>Do not use these tools to process content that is illegal, hateful, or violates the rights of others.</li>
-        <li>Do not attempt to abuse, overload, or reverse-engineer the tools or any APIs they depend on.</li>
+        <li>Do not attempt to abuse, or overload the tools or any external service they open.</li>
         <li>Treat computed outputs as a starting point for review, not as authoritative final results.</li>
         <li>If you identify an error in a tool&rsquo;s logic, you are welcome to open a GitHub issue or pull request.</li>
       </ul>

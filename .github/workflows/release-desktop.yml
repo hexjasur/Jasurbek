@@ -81,8 +81,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          PUBLIC_REMOVE_BG_KEY: ${{ secrets.PUBLIC_REMOVE_BG_KEY }}
-          PUBLIC_POOF_BG_KEY: ${{ secrets.PUBLIC_POOF_BG_KEY }}
         with:
           releaseId: ${{ needs.create-release.outputs.release_id }}
           tagName: v${{ needs.check-version.outputs.version }}

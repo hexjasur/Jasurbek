@@ -10,31 +10,24 @@ export interface ToolEntry {
 export const toolsList: ToolEntry[] = [
   {
     id: 'image-compressor',
-    num: 14,
+    num: 13,
     title: 'Image Compressor & WebP Converter',
     description: 'Compress, resize and convert JPG, PNG and WebP images, several at a time. The files stay in your browser and are not uploaded.',
     slug: 'image-compressor',
   },
   {
     id: 'krossvord-generator',
-    num: 13,
+    num: 12,
     title: 'Krossvord generator',
     description: "Sözlar va savollarni kiriting: tool katakchalarni özi joylaydi, raqamlaydi va sxema, savollar hamda javoblarni çop etish yoki Word (.doc) körinişida beradi.",
     slug: 'krossvord-generator',
   },
   {
     id: 'uzbek-typing-champion',
-    num: 12,
+    num: 11,
     title: 'Yozuv Chempioni: Uzbek Typing Test',
     description: 'A 60-second typing game for the 2026 reformed Uzbek Latin alphabet. Type Ö, Ğ, Ş and Ç words quickly, and every wrong letter is explained.',
     slug: 'uzbek-typing-champion',
-  },
-  {
-    id: 'bg-remover',
-    num: 11,
-    title: 'AI Background Remover (Free Transparent PNG Maker)',
-    description: 'Instantly remove backgrounds from images online using AI. Create transparent PNG cutouts for products, portraits, and graphics with one click.',
-    slug: 'bg-remover',
   },
   {
     id: 'markdown-table-editor',
