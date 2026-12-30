@@ -167,7 +167,7 @@ The application is built with React and TypeScript on the frontend, using Vite f
       'Local-first account and AI chat session storage',
       'Developer tools, network inspection and media workflows',
     ],
-    tags: ['React', 'TypeScript', 'Tauri v2', 'Rust', 'Vite', 'Tailwind CSS', 'Open Source'],
+    tags: ['React', 'TypeScript', 'Tauri v2', 'Rust', 'Vite', 'Tailwind CSS'],
     caseStudy: {
       problem: 'Useful developer, network, media, image, AI, and gaming utilities are often spread across separate apps, making everyday workflows feel fragmented.',
       solution: 'Yolnoma brings these utility categories together in a Tauri desktop workspace, with local-first storage for account data and AI chat sessions.',
@@ -180,7 +180,6 @@ The application is built with React and TypeScript on the frontend, using Vite f
     year: 'Aug 10, 2026 – Present',
     status: 'Active',
     website: 'https://app.yolnoma.uz',
-    repository: 'https://github.com/hexjasur/Yolnoma-App',
     image: 'images/projects/yolnoma-app/yolnoma-brand.webp',
     imageAlt: 'Yolnoma desktop workspace preview',
     screenshots: [
